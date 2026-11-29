@@ -121,6 +121,7 @@ type RoleKey = 'k7x' | 'm4p';
 
 interface RoleProfile {
   label: string;
+  brandSuffix: string;
   pageTitle: string;
   heroTitlePrefix: string;
   heroHighlight: string;
@@ -134,6 +135,7 @@ interface RoleProfile {
 const ROLE_PROFILES: Record<RoleKey, RoleProfile> = {
   k7x: {
     label: 'AI 프로덕트 빌더',
+    brandSuffix: '.builder()',
     pageTitle: '박근태.builder() | AI 프로덕트 빌더',
     heroTitlePrefix: '생활 속 불편함을 ',
     heroHighlight: '직접 동작하는 웹앱 서비스',
@@ -146,7 +148,8 @@ const ROLE_PROFILES: Record<RoleKey, RoleProfile> = {
   },
   m4p: {
     label: '풀스택 개발자',
-    pageTitle: '박근태.builder() | 풀스택 개발자',
+    brandSuffix: '.dev()',
+    pageTitle: '박근태.dev() | 풀스택 개발자',
     heroTitlePrefix: '프론트엔드부터 백엔드, DB 설계까지 ',
     heroHighlight: '직접 구현하고 끝까지 운영하는',
     heroTitleSuffix: ' 풀스택 개발자입니다.',
@@ -337,7 +340,7 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
               <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-accent-mint" />
             </span>
             <span className="font-mono text-sm sm:text-base font-bold tracking-tight text-text-heading">
-              박근태<span className="text-accent-violet">.builder()</span>
+              박근태<span className="text-accent-violet">{role.brandSuffix}</span>
             </span>
             <span className="hidden xl:inline-block text-xs font-mono text-text-muted border-l border-white/10 pl-2.5">
               {role.label}
@@ -447,7 +450,9 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
             {/* Left Column: Identity Typography & CTAs */}
             <div className="lg:col-span-6 space-y-6">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-accent-violet/35 bg-accent-violet/10 backdrop-blur-md text-accent-violet text-xs sm:text-sm font-mono font-medium">
-                <span>⚡</span>
+                <svg className="w-3.5 h-3.5 text-accent-mint shrink-0" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="m8 9 3 3-3 3m5 0h3M5 20h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Z" />
+                </svg>
                 <span>{role.label}</span>
               </div>
 
@@ -556,7 +561,7 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
 
                 <div
                   ref={terminalRef}
-                  className="p-4 sm:p-5 font-mono text-xs sm:text-xs leading-relaxed h-[320px] sm:h-[340px] overflow-y-auto space-y-2 bg-[#0D0D12]"
+                  className="p-4 sm:p-5 font-mono text-xs sm:text-[13px] leading-relaxed h-[320px] sm:h-[340px] overflow-y-auto space-y-2 bg-[#0D0D12]"
                 >
                   {(terminalTab === 'trace' ? visibleLogs : DRIZZLE_SQL_LINES).map((log, index) => (
                     <div key={`${terminalTab}-${index}`} className={`${log.cls} break-all`}>
@@ -621,7 +626,7 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
                   무가입 즉시 캡처 &amp; 낙관적 UI
                 </h3>
               </div>
-              <p className="mt-2.5 text-xs leading-relaxed text-text-body break-keep">
+              <p className="mt-2.5 text-sm leading-relaxed text-text-body break-keep">
                 회원가입 없이 게스트 토큰과 UUIDv7을 선발급해, 메모를 입력하자마자 대기 없이 화면에 즉시 등록되도록 구현했습니다.
               </p>
             </div>
@@ -645,7 +650,7 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
                   브라우저 WebP 압축 &amp; 스토리지 직접 업로드
                 </h3>
               </div>
-              <p className="mt-2.5 text-xs leading-relaxed text-text-body break-keep">
+              <p className="mt-2.5 text-sm leading-relaxed text-text-body break-keep">
                 이미지 업로드 시 백엔드 서버를 경유하지 않고 브라우저에서 WebP로 압축해 스토리지 버킷에 직접 업로드합니다. 덕분에 512MB RAM 환경에서도 메모리 부담을 줄여 안정적으로 운영했습니다.
               </p>
             </div>
@@ -669,7 +674,7 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
                   프론트부터 DB까지 1:1 요청 추적 및 자동 마스킹
                 </h3>
               </div>
-              <p className="mt-2.5 text-xs leading-relaxed text-text-body break-keep">
+              <p className="mt-2.5 text-sm leading-relaxed text-text-body break-keep">
                 프론트엔드에서 <code className="font-mono text-text-heading">X-Trace-Id</code>를 발급해 API 헤더로 전달하고, 백엔드 컨트롤러 서비스 레포지토리 DB 전 계층에 객체 함수명, 파라미터, 반환값, 쿼리까지 로깅했습니다. 토큰 등 민감 정보는 마스킹 처리하고 Sentry와 에이전트 MCP를 연결해 디버깅에 활용했습니다.
               </p>
             </div>
@@ -693,7 +698,7 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
                   화면 녹화 + Trace + DB 상태 교차 검증
                 </h3>
               </div>
-              <p className="mt-2.5 text-xs leading-relaxed text-text-body break-keep">
+              <p className="mt-2.5 text-sm leading-relaxed text-text-body break-keep">
                 주요 사용자 시나리오 20건과 단위 테스트 128건을 기준으로, 실제 화면 동작 서버 로그 DB 전후 데이터를 함께 대조하며 검증했습니다.
               </p>
             </div>
@@ -1174,7 +1179,7 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
               <p className="text-sm text-text-body leading-relaxed break-keep">
                 AI가 습관적으로 추천하는 무거운 구조를 그대로 쓰지 않고 서비스 특성에 맞는 기술을 직접 골랐습니다:
               </p>
-              <ul className="space-y-2 text-xs sm:text-[13px] text-text-body pt-1">
+              <ul className="space-y-2 text-sm text-text-body pt-1">
                 <li className="flex items-start gap-2">
                   <span className="text-accent-mint font-mono">•</span>
                   <span className="break-keep">
@@ -1235,15 +1240,15 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 font-mono text-xs">
                 <div className="p-2.5 rounded-xl bg-bg-deep border border-white/[0.08]">
                   <div className="text-accent-indigo font-bold">1. 개발 단계</div>
-                  <div className="text-text-muted mt-0.5">브랜치 경로 DTO DDL 가드레일 기반 구현</div>
+                  <div className="text-text-body font-sans text-[13px] mt-1">브랜치 경로 DTO DDL 가드레일 기반 구현</div>
                 </div>
                 <div className="p-2.5 rounded-xl bg-bg-deep border border-white/[0.08]">
                   <div className="text-accent-violet font-bold">2. 검증 QA 단계</div>
-                  <div className="text-text-muted mt-0.5">실브라우저 에이전트 직접 테스트 및 빌드 검증</div>
+                  <div className="text-text-body font-sans text-[13px] mt-1">실브라우저 에이전트 직접 테스트 및 빌드 검증</div>
                 </div>
                 <div className="p-2.5 rounded-xl bg-bg-deep border border-accent-mint/25">
                   <div className="text-accent-mint font-bold">3. 상태 관리 PR</div>
-                  <div className="text-text-muted mt-0.5">develop 머지 후 main PR 및 플랜 갱신</div>
+                  <div className="text-text-body font-sans text-[13px] mt-1">develop 머지 후 main PR 및 플랜 갱신</div>
                 </div>
               </div>
             </div>
@@ -1465,7 +1470,7 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
           </div>
 
           <p className="mt-12 text-xs font-mono text-text-muted">
-            © 2026 박근태.builder() {role.label}
+            © 2026 박근태{role.brandSuffix} {role.label}
           </p>
         </div>
       </footer>
