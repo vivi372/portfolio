@@ -3,7 +3,7 @@ import path from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 
-const SHORT_ROUTES = ['k7x', 'm4p'];
+const SHORT_ROUTES = ['k7x', 'm4p', 'r7k', 'r4m'];
 
 function githubPagesShortRoutes(): Plugin {
   return {

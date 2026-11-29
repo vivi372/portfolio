@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import ResumePage, { type PortfolioRoleKey } from './components/ResumePage';
 import DduktakLiveSimulator from './components/simulators/DduktakLiveSimulator';
 import IdeamoryLiveSimulator from './components/simulators/IdeamoryLiveSimulator';
 
@@ -117,25 +118,25 @@ const IDEAMORY_PILLARS = [
   },
 ];
 
-type RoleKey = 'k7x' | 'm4p';
+type RouteKey = 'k7x' | 'm4p' | 'r7k' | 'r4m';
 
 interface RoleProfile {
   label: string;
   brandSuffix: string;
+  resumeRoute: 'r7k' | 'r4m';
   pageTitle: string;
   heroTitlePrefix: string;
   heroHighlight: string;
   heroTitleSuffix: string;
   heroDescription: 'builder' | 'fullstack';
   contactDescription: string;
-  resumeTitle: string;
-  resumeRoleSummary: string;
 }
 
-const ROLE_PROFILES: Record<RoleKey, RoleProfile> = {
+const ROLE_PROFILES: Record<PortfolioRoleKey, RoleProfile> = {
   k7x: {
     label: 'AI 프로덕트 빌더',
     brandSuffix: '.builder()',
+    resumeRoute: 'r7k',
     pageTitle: '박근태.builder() | AI 프로덕트 빌더',
     heroTitlePrefix: '생활 속 불편함을 ',
     heroHighlight: '직접 동작하는 웹앱 서비스',
@@ -143,12 +144,11 @@ const ROLE_PROFILES: Record<RoleKey, RoleProfile> = {
     heroDescription: 'builder',
     contactDescription:
       '프로덕트 엔지니어링, AI 파이프라인 구축, 풀스택 포지션 제안 등 편하게 연락해 주세요.',
-    resumeTitle: '박근태 AI 프로덕트 빌더 이력서',
-    resumeRoleSummary: '기획 디자인 풀스택 개발 AI 연동을 직접 수행하는 프로덕트 빌더',
   },
   m4p: {
     label: '풀스택 개발자',
     brandSuffix: '.dev()',
+    resumeRoute: 'r4m',
     pageTitle: '박근태.dev() | 풀스택 개발자',
     heroTitlePrefix: '생활 속 불편함을 ',
     heroHighlight: '직접 동작하는 웹앱 서비스',
@@ -156,24 +156,31 @@ const ROLE_PROFILES: Record<RoleKey, RoleProfile> = {
     heroDescription: 'fullstack',
     contactDescription:
       '웹 프론트엔드, 백엔드 API 설계, 풀스택 개발 포지션 제안 등 편하게 연락해 주세요.',
-    resumeTitle: '박근태 풀스택 개발자 이력서',
-    resumeRoleSummary:
-      '프론트엔드(React Next.js) 백엔드(Spring Boot 3 NestJS) DB 설계 및 서비스 배포 운영을 직접 수행하는 풀스택 개발자',
   },
 };
 
-function resolveRoleKey(): RoleKey | null {
+function resolveRouteKey(): RouteKey | null {
   if (typeof window === 'undefined') return null;
+  const validRoutes: RouteKey[] = ['k7x', 'm4p', 'r7k', 'r4m'];
+  const isRouteKey = (val: string | undefined | null): val is RouteKey =>
+    !!val && validRoutes.includes(val as RouteKey);
+
   const lastSegment = window.location.pathname.split('/').filter(Boolean).pop()?.toLowerCase();
-  if (lastSegment === 'm4p' || lastSegment === 'k7x') return lastSegment;
+  if (isRouteKey(lastSegment)) return lastSegment;
 
   const queryRole = new URLSearchParams(window.location.search).get('v')?.toLowerCase();
-  if (queryRole === 'm4p' || queryRole === 'k7x') return queryRole;
+  if (isRouteKey(queryRole)) return queryRole;
 
   const hashRole = window.location.hash.replace(/^#\/?/, '').toLowerCase();
-  if (hashRole === 'm4p' || hashRole === 'k7x') return hashRole;
+  if (isRouteKey(hashRole)) return hashRole;
 
   return null;
+}
+
+function buildSiblingHref(targetRoute: string): string {
+  if (typeof window === 'undefined') return `/${targetRoute}`;
+  const cleanPath = window.location.pathname.replace(/\/?(k7x|m4p|r7k|r4m)\/?$/i, '').replace(/\/$/, '');
+  return `${cleanPath}/${targetRoute}`;
 }
 
 function NotFoundPage() {
@@ -197,22 +204,31 @@ function NotFoundPage() {
 }
 
 export default function App() {
-  const roleKey = resolveRoleKey();
-  if (!roleKey) {
+  const routeKey = resolveRouteKey();
+  if (!routeKey) {
     return <NotFoundPage />;
   }
 
-  return <PortfolioPage role={ROLE_PROFILES[roleKey]} />;
+  if (routeKey === 'r7k') {
+    return <ResumePage roleKey="k7x" />;
+  }
+
+  if (routeKey === 'r4m') {
+    return <ResumePage roleKey="m4p" />;
+  }
+
+  return <PortfolioPage role={ROLE_PROFILES[routeKey]} />;
 }
 
 function PortfolioPage({ role }: { role: RoleProfile }) {
+  const resumeHref = buildSiblingHref(role.resumeRoute);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeNav, setActiveNav] = useState('');
   const [visibleLogs, setVisibleLogs] = useState<TerminalLog[]>([]);
   const [terminalTab, setTerminalTab] = useState<TerminalTab>('trace');
   const [dduktakPillar, setDduktakPillar] = useState(0);
   const [ideamoryPillar, setIdeamoryPillar] = useState(0);
-  const [activeModal, setActiveModal] = useState<'contact' | 'resume' | null>(null);
+  const [activeModal, setActiveModal] = useState<'contact' | null>(null);
   const [toast, setToast] = useState<{ visible: boolean; message: string }>({
     visible: false,
     message: '',
@@ -366,16 +382,17 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
               연락처
             </button>
             <div className="h-4 w-px bg-white/10 mx-1.5" />
-            <button
-              type="button"
-              onClick={() => setActiveModal('resume')}
+            <a
+              href={resumeHref}
+              target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-mono font-semibold text-text-heading bg-accent-indigo/15 border border-accent-indigo/60 hover:bg-accent-indigo/25 transition-all shadow-lg shadow-accent-indigo/15"
             >
               <svg className="w-3.5 h-3.5 text-accent-violet" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
               이력서 (PDF)
-            </button>
+            </a>
           </nav>
 
           {/* Mobile Menu Button */}
@@ -426,16 +443,15 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
               연락처
             </button>
             <div className="pt-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  setActiveModal('resume');
-                }}
+              <a
+                href={resumeHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMobileMenuOpen(false)}
                 className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs font-mono font-semibold text-text-heading bg-accent-indigo/20 border border-accent-indigo/60"
               >
-                이력서 (PDF) 10초 요약
-              </button>
+                이력서 (PDF)
+              </a>
             </div>
           </div>
         )}
@@ -1459,13 +1475,14 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
               <span>↗</span>
             </a>
 
-            <button
-              type="button"
-              onClick={() => setActiveModal('resume')}
+            <a
+              href={resumeHref}
+              target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-accent-indigo/50 bg-accent-indigo/10 hover:bg-accent-indigo/20 text-text-heading font-mono text-sm font-semibold transition-colors"
             >
               <span>이력서 (PDF)</span>
-            </button>
+            </a>
           </div>
 
           <p className="mt-12 text-xs font-mono text-text-muted">
@@ -1540,70 +1557,6 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
                 </div>
                 <span className="text-text-muted text-sm">↗</span>
               </a>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ===================================================================== */}
-      {/* MODAL 2: 10-SECOND SUMMARY RESUME MODAL                               */}
-      {/* ===================================================================== */}
-      {activeModal === 'resume' && (
-        <div
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setActiveModal(null);
-          }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
-          role="dialog"
-          aria-modal="true"
-        >
-          <div className="glass-card w-full max-w-lg rounded-2xl p-6 sm:p-7 border border-white/15 shadow-2xl">
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <span className="font-mono text-xs text-accent-mint uppercase">
-                  10초 핵심 요약
-                </span>
-                <h3 className="text-lg font-bold text-text-heading">{role.resumeTitle}</h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setActiveModal(null)}
-                className="p-1.5 rounded-lg text-text-muted hover:text-text-heading hover:bg-white/[0.06]"
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="space-y-3 text-xs sm:text-sm text-text-body bg-bg-deep p-4 rounded-xl border border-white/[0.08]">
-              <p>
-                <strong className="text-text-heading">주요 역할:</strong> {role.resumeRoleSummary}
-              </p>
-              <p>
-                <strong className="text-text-heading">대표 출시작:</strong> 오늘의 뚝딱 (Spring Boot 3 + Gemini Vision), Ideamory (NestJS + pgvector 하이브리드 RAG)
-              </p>
-              <p>
-                <strong className="text-text-heading">핵심 구현:</strong> 0.1초 즉시 캡처 UX, 브라우저 WebP 압축 직접 업로드(512MB RAM 대응), X-Trace-Id 전 계층 로깅 마스킹, 시나리오 20건 &amp; 단위 128건 테스트 통과
-              </p>
-            </div>
-
-            <div className="mt-5 flex flex-col sm:flex-row gap-2.5">
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 text-text-heading text-sm font-semibold hover:brightness-110"
-              >
-                PDF로 인쇄 / 저장
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveModal(null);
-                  showToast('Notion 요약 이력서 링크가 준비되었습니다.');
-                }}
-                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-white/15 bg-white/[0.04] text-text-heading text-sm font-semibold hover:bg-white/[0.08]"
-              >
-                Notion 이력서 보기
-              </button>
             </div>
           </div>
         </div>
