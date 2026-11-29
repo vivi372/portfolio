@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>박근태.builder() | Full-Stack & AI Product Builder</title>
+
+  <!-- Fonts: Pretendard, Inter, JetBrains Mono -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tailwind Configuration with Design Tokens -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Pretendard Variable"', 'Pretendard', 'Inter', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            bg: {
+              deep: '#0A0A0C',
+              base: '#121216',
+            },
+            surface: {
+              card: '#1A1A22',
+              elevated: '#22222E',
+            },
+            accent: {
+              indigo: '#6366F1',
+              violet: '#8B5CF6',
+              mint: '#10B981',
+            },
+            text: {
+              heading: '#F8FAFC',
+              body: '#94A3B8',
+              muted: '#64748B',
+            },
+          },
+          backgroundImage: {
+            'grid-pattern': 'linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px)',
+            'hero-glow': 'radial-gradient(ellipse 60% 50% at 50% 0%, rgba(99, 102, 241, 0.16), transparent 70%)',
+          },
+          animation: {
+            'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'blink': 'blink 1s step-end infinite',
+          },
+          keyframes: {
+            blink: {
+              '0%, 100%': { opacity: '1' },
+              '50%': { opacity: '0' },
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Minimal utility helpers for glassmorphism & scrollbars */
+    body {
+      background-color: #0A0A0C;
+      color: #94A3B8;
+      overflow-x: hidden;
+    }
+
+    .glass-card {
+      background: rgba(26, 26, 34, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-card-hover {
+      transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .glass-card-hover:hover {
+      border-color: rgba(139, 92, 246, 0.35);
+      box-shadow: 0 12px 36px -12px rgba(99, 102, 241, 0.18);
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0A0A0C;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #272733;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3F3F52;
+    }
+  </style>
+</head>
+
+<body class="font-sans antialiased selection:bg-accent-indigo/30 selection:text-text-heading">
+
+  <!-- Background Subtle Grid & Top Ambient Glow -->
+  <div class="fixed inset-0 pointer-events-none z-0 bg-grid-pattern bg-[size:48px_48px]"></div>
+  <div class="fixed inset-0 pointer-events-none z-0 bg-hero-glow"></div>
+
+  <!-- ===================================================================== -->
+  <!-- [SECTION 1] HEADER & NAVIGATION (GNB)                                 -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-50 w-full border-b border-white/[0.08] bg-bg-deep/80 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <!-- Left: Brand Logo -->
+      <a href="#top" class="flex items-center gap-2.5 group focus:outline-none">
+        <span class="relative flex h-2.5 w-2.5">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent-mint opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-accent-mint"></span>
+        </span>
+        <span class="font-mono text-sm sm:text-base font-bold tracking-tight text-text-heading">
+          vivi372<span class="text-accent-violet">.builder()</span>
+        </span>
+        <span class="hidden xl:inline-block text-xs font-mono text-text-muted border-l border-white/10 pl-2.5">
+          AI Product Builder
+        </span>
+      </a>
+
+      <!-- Right: Desktop Navigation with Scrollspy -->
+      <nav id="desktopNav" class="hidden md:flex items-center gap-1 lg:gap-2">
+        <a href="#projects" data-nav-link="projects" class="nav-spy-link px-3 py-2 rounded-lg text-sm font-medium text-text-body hover:text-text-heading hover:bg-white/[0.04] transition-colors">
+          Projects
+        </a>
+        <a href="#workflow" data-nav-link="workflow" class="nav-spy-link px-3 py-2 rounded-lg text-sm font-medium text-text-body hover:text-text-heading hover:bg-white/[0.04] transition-colors">
+          Tech &amp; AI Workflow
+        </a>
+        <a href="#about" data-nav-link="about" class="nav-spy-link px-3 py-2 rounded-lg text-sm font-medium text-text-body hover:text-text-heading hover:bg-white/[0.04] transition-colors">
+          About &amp; Mindset
+        </a>
+        <button type="button" onclick="openModal('contactModal')" class="px-3 py-2 rounded-lg text-sm font-medium text-text-body hover:text-text-heading hover:bg-white/[0.04] transition-colors">
+          Contact
+        </button>
+        <div class="h-4 w-px bg-white/10 mx-1.5"></div>
+        <button type="button" onclick="openModal('resumeModal')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-mono font-semibold text-text-heading bg-accent-indigo/15 border border-accent-indigo/60 hover:bg-accent-indigo/25 transition-all shadow-lg shadow-accent-indigo/15">
+          <svg class="w-3.5 h-3.5 text-accent-violet" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          Resume (PDF)
+        </button>
+      </nav>
+
+      <!-- Mobile Menu Button -->
+      <button id="mobileMenuBtn" type="button" aria-label="메뉴 열기" class="md:hidden p-2.5 rounded-lg text-text-body hover:text-text-heading hover:bg-white/[0.06] transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobileMenu" class="hidden md:hidden border-t border-white/[0.08] bg-bg-base/95 backdrop-blur-xl px-4 py-4 space-y-1.5">
+      <a href="#projects" onclick="closeMobileMenu()" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-text-body hover:text-text-heading hover:bg-white/[0.05]">Projects</a>
+      <a href="#workflow" onclick="closeMobileMenu()" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-text-body hover:text-text-heading hover:bg-white/[0.05]">Tech &amp; AI Workflow</a>
+      <a href="#about" onclick="closeMobileMenu()" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-text-body hover:text-text-heading hover:bg-white/[0.05]">About &amp; Mindset</a>
+      <button type="button" onclick="closeMobileMenu(); openModal('contactModal')" class="w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-text-body hover:text-text-heading hover:bg-white/[0.05]">Contact</button>
+      <div class="pt-2">
+        <button type="button" onclick="closeMobileMenu(); openModal('resumeModal')" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs font-mono font-semibold text-text-heading bg-accent-indigo/20 border border-accent-indigo/60">
+          Resume (PDF) · 10초 요약
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="relative z-10">
+
+    <!-- ===================================================================== -->
+    <!-- [SECTION 2] HERO SECTION                                              -->
+    <!-- ===================================================================== -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-16 sm:pt-20 sm:pb-24">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+
+        <!-- Left Column: Identity Typography & CTAs -->
+        <div class="lg:col-span-6 space-y-6">
+          <!-- Top Badge -->
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-accent-violet/35 bg-accent-violet/10 backdrop-blur-md text-accent-violet text-xs sm:text-sm font-mono font-medium">
+            <span>⚡</span>
+            <span>Full-Stack &amp; AI Product Builder</span>
+          </div>
+
+          <!-- H1 Main Title -->
+          <h1 class="text-3xl sm:text-4xl xl:text-[2.75rem] font-extrabold text-text-heading tracking-tight leading-[1.22] break-keep">
+            아이디어 기획부터 UI/UX 디자인, 풀스택 아키텍처, 그리고
+            <span class="bg-gradient-to-r from-accent-indigo via-accent-violet to-accent-mint bg-clip-text text-transparent">
+              AI 오케스트레이션
+            </span>까지 — 비즈니스 문제를 제품으로 완성합니다.
+          </h1>
+
+          <!-- Sub Copy (v2.0) -->
+          <p class="text-base sm:text-lg text-text-body leading-relaxed break-keep">
+            단순한 코드 생성을 넘어, 비정형 데이터의 구조화와 극한의 인프라 제약을 엔지니어링으로 통제합니다. <span class="font-mono text-text-heading text-sm">0.1초 퀵캡처</span>부터 <span class="font-mono text-text-heading text-sm">Gemini Vision / MCP 명세 거버넌스</span>까지, 두 개의 프로덕션을 <span class="text-accent-mint font-semibold">100% 무결점</span>으로 출시한 실무 실행력을 확인해 보세요.
+          </p>
+
+          <!-- CTA Buttons -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
+            <a href="#projects" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-sm text-text-heading bg-gradient-to-r from-accent-indigo to-accent-violet hover:brightness-110 transition-all shadow-lg shadow-accent-indigo/25">
+              <span>프로젝트 핵심 증적 보기</span>
+              <span class="font-mono">↓</span>
+            </a>
+            <a href="https://github.com/vivi372" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-sm text-text-heading border border-white/15 bg-white/[0.03] hover:bg-white/[0.07] hover:border-white/25 transition-all">
+              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+              </svg>
+              <span>GitHub 프로필 방문</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Right Column: Real-Time IDE / Terminal Telemetry Graphic -->
+        <div class="lg:col-span-6">
+          <div class="glass-card rounded-2xl overflow-hidden shadow-2xl shadow-black/60 border border-white/10">
+            <!-- macOS Style Window Bar -->
+            <div class="flex items-center justify-between px-4 py-3 bg-bg-base/90 border-b border-white/[0.08]">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-[#FF5F56]"></span>
+                <span class="w-3 h-3 rounded-full bg-[#FFBD2E]"></span>
+                <span class="w-3 h-3 rounded-full bg-[#27C93F]"></span>
+                <span class="ml-2 font-mono text-xs text-text-muted">engine-telemetry.stream</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-accent-mint/10 border border-accent-mint/25 font-mono text-[11px] text-accent-mint">
+                  <span class="w-1.5 h-1.5 rounded-full bg-accent-mint animate-pulse"></span>
+                  MCP + AOP LIVE
+                </span>
+                <button type="button" onclick="restartTerminal()" title="로그 다시 재생" class="p-1.5 rounded-md text-text-muted hover:text-text-heading hover:bg-white/[0.06] transition-colors">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Terminal Tabs -->
+            <div class="flex items-center gap-1 px-3 py-1.5 bg-bg-deep/70 border-b border-white/[0.06] font-mono text-[11px] overflow-x-auto">
+              <span class="px-2.5 py-1 rounded-md bg-surface-card text-text-heading border border-white/[0.08]">mcp-ssot.log</span>
+              <span class="px-2.5 py-1 rounded-md text-text-muted">trace-aop.log</span>
+              <span class="px-2.5 py-1 rounded-md text-text-muted">drizzle-pgvector.sql</span>
+            </div>
+
+            <!-- Terminal Output Area -->
+            <div id="terminalOutput" class="p-4 sm:p-5 font-mono text-xs sm:text-[13px] leading-relaxed h-[320px] sm:h-[340px] overflow-y-auto space-y-2.5 bg-[#0D0D12]">
+              <!-- Dynamically typed by JS -->
+            </div>
+
+            <!-- Terminal Status Footer -->
+            <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-bg-base/90 border-t border-white/[0.08] font-mono text-[11px] text-text-muted">
+              <div class="flex items-center gap-3">
+                <span class="text-accent-mint">● W3C Trace Active</span>
+                <span>Heap Delta: <strong class="text-text-heading">0.0 MB / 512 MB</strong></span>
+              </div>
+              <div>
+                <span>Verification Gate: <strong class="text-accent-mint">20/20 PASS</strong></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- [SECTION 3] OVERVIEW METRICS (4-COLUMN BENTO GRID)                    -->
+    <!-- ===================================================================== -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 sm:pb-28">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <div>
+          <p class="font-mono text-xs uppercase tracking-widest text-accent-violet mb-2">Verified Engineering Metrics</p>
+          <h2 class="text-2xl sm:text-3xl font-bold text-text-heading tracking-tight">4대 핵심 엔지니어링 지표</h2>
+        </div>
+        <p class="text-sm text-text-muted font-mono">Production Telemetry &amp; 3-Way Cross Verification</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+        <!-- Metric 1: Latency -->
+        <div class="glass-card glass-card-hover rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="font-mono text-xs font-semibold uppercase tracking-wider text-accent-violet bg-accent-violet/10 px-2.5 py-1 rounded-md border border-accent-violet/20">Latency</span>
+              <svg class="w-5 h-5 text-accent-violet" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+            </div>
+            <div class="font-mono text-3xl sm:text-4xl font-bold text-text-heading tracking-tight">
+              0.1s
+              <span class="block text-sm font-medium text-accent-mint mt-1">(체감 0ms)</span>
+            </div>
+            <h3 class="mt-4 text-sm font-bold text-text-heading break-keep">무가입 즉시 캡처 &amp; 낙관적 생성 (Zero-Friction UX)</h3>
+          </div>
+          <p class="mt-2.5 text-xs leading-relaxed text-text-body break-keep">
+            앱 최초 진입 시에도 회원가입 절차 없이 단말 고유 게스트 토큰과 UUIDv7을 선발급하여, 메모만 입력하면 화면에 즉시 등록되고 바로 확인할 수 있는 낙관적 UI(Optimistic UI) 달성.
+          </p>
+        </div>
+
+        <!-- Metric 2: Memory Efficiency -->
+        <div class="glass-card glass-card-hover rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="font-mono text-xs font-semibold uppercase tracking-wider text-accent-indigo bg-accent-indigo/10 px-2.5 py-1 rounded-md border border-accent-indigo/20">Memory Efficiency</span>
+              <svg class="w-5 h-5 text-accent-indigo" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+              </svg>
+            </div>
+            <div class="font-mono text-3xl sm:text-4xl font-bold text-text-heading tracking-tight">
+              0 MB
+              <span class="block text-sm font-medium text-text-muted mt-1">Zero Backend File Load</span>
+            </div>
+            <h3 class="mt-4 text-sm font-bold text-text-heading break-keep">클라이언트 브라우저 압축 &amp; 버킷 Direct Upload</h3>
+          </div>
+          <p class="mt-2.5 text-xs leading-relaxed text-text-body break-keep">
+            오늘의 뚝딱에서 이미지 업로드 시 백엔드 서버를 경유하지 않고, 클라이언트 브라우저에서 WebP로 직접 압축 후 스토리지 버킷으로 다이렉트 업로드하여 백엔드의 메모리·네트워크 부하를 0MB 수준으로 완전 제거 (512MB RAM 제약 극복).
+          </p>
+        </div>
+
+        <!-- Metric 3: Traceability -->
+        <div class="glass-card glass-card-hover rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="font-mono text-xs font-semibold uppercase tracking-wider text-accent-mint bg-accent-mint/10 px-2.5 py-1 rounded-md border border-accent-mint/20">Traceability</span>
+              <svg class="w-5 h-5 text-accent-mint" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+              </svg>
+            </div>
+            <div class="font-mono text-3xl sm:text-4xl font-bold text-text-heading tracking-tight">
+              100%
+              <span class="block text-sm font-medium text-accent-mint mt-1">End-to-End Observability</span>
+            </div>
+            <h3 class="mt-4 text-sm font-bold text-text-heading break-keep">전 계층 분산 추적 가시성 (Full Observability)</h3>
+          </div>
+          <p class="mt-2.5 text-xs leading-relaxed text-text-body break-keep">
+            W3C 표준 32자리 Hex <code class="font-mono text-text-heading">X-Trace-Id</code>와 MDC/AOP를 연동하여 프론트엔드 에러 모달부터 백엔드 로그, DB 쿼리까지 1초 만에 1:1 매핑.
+          </p>
+        </div>
+
+        <!-- Metric 4: System Integrity -->
+        <div class="glass-card glass-card-hover rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="font-mono text-xs font-semibold uppercase tracking-wider text-accent-mint bg-accent-mint/10 px-2.5 py-1 rounded-md border border-accent-mint/20">System Integrity</span>
+              <svg class="w-5 h-5 text-accent-mint" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <div class="font-mono text-2xl sm:text-3xl font-bold text-text-heading tracking-tight">
+              20/20 &amp; 128
+              <span class="block text-sm font-semibold text-accent-mint mt-1">PASS (0% Defect Rate)</span>
+            </div>
+            <h3 class="mt-4 text-sm font-bold text-text-heading break-keep">시각 증적 + Trace + DB 3중 교차 검증</h3>
+          </div>
+          <p class="mt-2.5 text-xs leading-relaxed text-text-body break-keep">
+            시각 증적(GIF) + 서버 AOP Trace + DB 전/후 스냅샷의 3중 교차 검증 체계로 프로덕션 비즈니스 시나리오 결함률 0% 달성.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- [SECTION 4] FEATURED PROJECTS (2 MAJOR PRODUCTS SHOWCASE)             -->
+    <!-- ===================================================================== -->
+    <section id="projects" class="scroll-mt-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 border-t border-white/[0.06]">
+      <div class="mb-12">
+        <p class="font-mono text-xs uppercase tracking-widest text-accent-violet mb-2">Featured Production Releases</p>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-text-heading tracking-tight">2대 대표 프로덕트 쇼케이스</h2>
+        <p class="mt-3 text-text-body max-w-2xl break-keep">
+          외부 링크로 이탈하지 않고도 핵심 인터랙션 시연과 아키텍처 의사결정을 바로 검증할 수 있도록 라이브 데모 뷰어와 3대 기술 축을 결합했습니다.
+        </p>
+      </div>
+
+      <div class="space-y-14">
+
+        <!-- =============================================================== -->
+        <!-- PROJECT A: 오늘의 뚝딱 (Dduktak)                                 -->
+        <!-- =============================================================== -->
+        <article class="glass-card glass-card-hover rounded-3xl overflow-hidden border border-white/10">
+          <!-- Top Header -->
+          <div class="p-6 sm:p-8 lg:p-10 border-b border-white/[0.08] bg-gradient-to-br from-accent-indigo/[0.08] via-transparent to-transparent">
+            <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
+              <div class="space-y-3 max-w-3xl">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-md bg-accent-indigo/20 text-accent-violet border border-accent-indigo/30">PROJECT A</span>
+                  <span class="font-mono text-xs px-2.5 py-1 rounded-md bg-white/[0.05] text-text-body border border-white/[0.08]">Mobile Hybrid App</span>
+                  <span class="font-mono text-xs px-2.5 py-1 rounded-md bg-white/[0.05] text-text-body border border-white/[0.08]">Spring Boot 3</span>
+                  <span class="font-mono text-xs px-2.5 py-1 rounded-md bg-white/[0.05] text-text-body border border-white/[0.08]">Gemini Vision</span>
+                  <span class="font-mono text-xs px-2.5 py-1 rounded-md bg-white/[0.05] text-text-body border border-white/[0.08]">Supabase</span>
+                  <span class="font-mono text-xs px-2.5 py-1 rounded-md bg-accent-mint/10 text-accent-mint border border-accent-mint/25">FIFO Tracking</span>
+                </div>
+                <div class="text-xs sm:text-sm font-mono text-accent-violet font-medium">
+                  1인 가구를 위한 냉장고 관리 및 스마트 맞춤 요리 솔루션
+                </div>
+                <h3 class="text-2xl sm:text-3xl font-extrabold text-text-heading tracking-tight">
+                  오늘의 뚝딱 <span class="font-mono text-lg sm:text-xl font-medium text-text-muted">(Dduktak)</span>
+                </h3>
+                <p class="text-base sm:text-lg text-text-heading/95 font-medium leading-relaxed break-keep">
+                  "냉장고에 뭐가 남았지?" — 잔반 최소화, 식비 절감, 선입선출 기반 스마트 레시피 매칭 플랫폼
+                </p>
+              </div>
+
+              <!-- Links -->
+              <div class="flex flex-wrap items-center gap-3 shrink-0">
+                <a href="#projects" onclick="showToast('오늘의 뚝딱 Live Service Web 데모로 연결됩니다.')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-text-heading bg-accent-indigo hover:bg-accent-indigo/90 transition-colors">
+                  <span>Live Service Web</span>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
+                </a>
+                <a href="https://github.com/vivi372" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-text-heading border border-white/15 bg-white/[0.03] hover:bg-white/[0.08] transition-colors">
+                  <span>GitHub Architecture README -&gt;</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Split Body: Left Live Demo Media Viewer + Right 3-Tab Technical Deep-Dive -->
+          <div class="grid grid-cols-1 lg:grid-cols-12">
+
+            <!-- Left: Live Demo Media Viewer (Receipt OCR Scan Modal & Recipe FIFO Deduction Loop) -->
+            <div class="lg:col-span-6 p-6 sm:p-8 border-b lg:border-b-0 lg:border-r border-white/[0.08] bg-bg-deep/60 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <span class="inline-flex items-center gap-1.5 font-mono text-xs text-accent-mint">
+                    <span class="w-2 h-2 rounded-full bg-accent-mint animate-pulse"></span>
+                    LIVE INTERACTION SIMULATOR · OCR &amp; FIFO 차감
+                  </span>
+                  <button type="button" onclick="resetDduktakDemo()" class="font-mono text-[11px] px-2.5 py-1 rounded-md bg-white/[0.06] hover:bg-white/[0.12] text-text-body border border-white/10 transition-colors">
+                    ↺ 초기화
+                  </button>
+                </div>
+
+                <!-- Interactive Mobile Viewport Frame -->
+                <div class="max-w-md mx-auto rounded-2xl bg-surface-card border border-white/10 p-4 sm:p-5 shadow-2xl space-y-4">
+                  <!-- Receipt Scan Header -->
+                  <div class="flex items-center justify-between pb-3 border-b border-white/[0.08]">
+                    <div>
+                      <span class="font-mono text-[11px] text-accent-violet">Gemini Flash Lite Vision · 412ms</span>
+                      <h4 class="text-sm font-bold text-text-heading">영수증 OCR 스캔 &amp; 유통기한 자동 정렬</h4>
+                    </div>
+                    <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-accent-mint/15 text-accent-mint border border-accent-mint/25">FIFO 정렬</span>
+                  </div>
+
+                  <!-- Inventory Items Ordered by Expiry (FIFO) -->
+                  <div id="dduktakInventory" class="space-y-2 text-xs">
+                    <div id="item-pork" class="flex items-center justify-between p-2.5 rounded-xl bg-bg-base border border-amber-400/30 transition-all">
+                      <div>
+                        <div class="flex items-center gap-1.5">
+                          <span class="px-1.5 py-0.5 rounded bg-amber-400/15 text-amber-300 font-mono text-[10px]">D-1 임박</span>
+                          <span class="font-semibold text-text-heading">돼지고기 앞다리살</span>
+                        </div>
+                        <span class="text-[11px] text-text-muted font-mono">LOT #01 · 선입선출 1순위</span>
+                      </div>
+                      <span id="qty-pork" class="font-mono font-bold text-text-heading">600g</span>
+                    </div>
+
+                    <div id="item-kimchi" class="flex items-center justify-between p-2.5 rounded-xl bg-bg-base border border-white/[0.07] transition-all">
+                      <div>
+                        <div class="flex items-center gap-1.5">
+                          <span class="px-1.5 py-0.5 rounded bg-accent-indigo/15 text-accent-violet font-mono text-[10px]">D-4</span>
+                          <span class="font-semibold text-text-heading">숙성 배추김치</span>
+                        </div>
+                        <span class="text-[11px] text-text-muted font-mono">LOT #02 · 선입선출 2순위</span>
+                      </div>
+                      <span id="qty-kimchi" class="font-mono font-bold text-text-heading">400g</span>
+                    </div>
+
+                    <div id="item-onion" class="flex items-center justify-between p-2.5 rounded-xl bg-bg-base border border-white/[0.07] transition-all">
+                      <div>
+                        <div class="flex items-center gap-1.5">
+                          <span class="px-1.5 py-0.5 rounded bg-white/[0.06] text-text-muted font-mono text-[10px]">D-7</span>
+                          <span class="font-semibold text-text-heading">대파 (1단)</span>
+                        </div>
+                        <span class="text-[11px] text-text-muted font-mono">LOT #03 · 선입선출 3순위</span>
+                      </div>
+                      <span id="qty-onion" class="font-mono font-bold text-text-heading">2대</span>
+                    </div>
+                  </div>
+
+                  <!-- Recommended Recipe & Action -->
+                  <div class="p-3 rounded-xl bg-accent-indigo/10 border border-accent-indigo/30 flex items-center justify-between gap-3">
+                    <div>
+                      <div class="font-mono text-[10px] text-accent-violet">임박 재료 100% 매칭 레시피</div>
+                      <div class="text-xs sm:text-sm font-bold text-text-heading">돼지고기 김치찌개 (15분 완성)</div>
+                    </div>
+                    <button type="button" id="cookBtn" onclick="executeFifoCooking()" class="px-3.5 py-2 rounded-lg bg-accent-mint text-bg-deep font-mono text-xs font-bold hover:brightness-110 transition-all shrink-0">
+                      조리 완료 &amp; FIFO 차감
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-4 pt-3 border-t border-white/[0.06] flex items-center justify-between font-mono text-[11px] text-text-muted">
+                <span>Direct Upload: 0 MB Backend Heap</span>
+                <span id="fifoTxStatus" class="text-accent-mint">TX Ready · Optimistic Lock</span>
+              </div>
+            </div>
+
+            <!-- Right: 3-Tab Technical Showcase -->
+            <div class="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between">
+              <div class="space-y-4">
+                <div class="font-mono text-xs text-text-muted uppercase tracking-wider">Core Architecture Pillars (탭을 선택해 상세 확인)</div>
+
+                <!-- Vertical Interactive Tabs / Accordion -->
+                <div class="space-y-3" role="tablist" aria-label="오늘의 뚝딱 3대 기술 축">
+                  <!-- Tab 1 -->
+                  <div class="rounded-2xl border border-accent-violet/50 bg-accent-violet/[0.07] transition-all" data-acc-group="dduktak" data-acc-index="0">
+                    <button type="button" onclick="selectProjectPillar('dduktak', 0)" class="w-full text-left p-4 sm:p-5 flex items-start justify-between gap-3">
+                      <div>
+                        <span class="font-mono text-[11px] text-accent-violet font-semibold">01 · INVENTORY INTEGRITY</span>
+                        <h4 class="text-base font-bold text-text-heading mt-0.5">스마트 레시피 매칭 &amp; 선입선출(FIFO) 자동 차감</h4>
+                      </div>
+                      <span class="font-mono text-xs text-accent-violet mt-1">ACTIVE</span>
+                    </button>
+                    <div class="acc-body px-4 sm:px-5 pb-4 sm:pb-5 text-sm text-text-body leading-relaxed break-keep">
+                      유통기한 임박 식재료를 우선 소진하도록 레시피를 스마트 추천하고, 조리 완료 시 보유 재료를 선입선출 방식으로 자동 차감하는 재고 무결성 보장.
+                    </div>
+                  </div>
+
+                  <!-- Tab 2 -->
+                  <div class="rounded-2xl border border-white/[0.08] bg-bg-deep/50 hover:border-white/20 transition-all" data-acc-group="dduktak" data-acc-index="1">
+                    <button type="button" onclick="selectProjectPillar('dduktak', 1)" class="w-full text-left p-4 sm:p-5 flex items-start justify-between gap-3">
+                      <div>
+                        <span class="font-mono text-[11px] text-text-muted font-semibold">02 · MULTIMODAL AI DECISION</span>
+                        <h4 class="text-base font-bold text-text-heading mt-0.5">Gemini Flash Lite Vision 채택 (정확도 &amp; 비용 최적화)</h4>
+                      </div>
+                      <span class="font-mono text-xs text-text-muted mt-1">+</span>
+                    </button>
+                    <div class="acc-body hidden px-4 sm:px-5 pb-4 sm:pb-5 text-sm text-text-body leading-relaxed break-keep">
+                      상용 OCR 엔진 대비 비정형 영수증에 대한 추출 정확도가 월등히 높고 API 비용 면에서도 압도적으로 유리한 기술적 의사결정을 내려 제로샷 구조화 추출 구현.
+                    </div>
+                  </div>
+
+                  <!-- Tab 3 -->
+                  <div class="rounded-2xl border border-white/[0.08] bg-bg-deep/50 hover:border-white/20 transition-all" data-acc-group="dduktak" data-acc-index="2">
+                    <button type="button" onclick="selectProjectPillar('dduktak', 2)" class="w-full text-left p-4 sm:p-5 flex items-start justify-between gap-3">
+                      <div>
+                        <span class="font-mono text-[11px] text-text-muted font-semibold">03 · INFRASTRUCTURE ENGINEERING</span>
+                        <h4 class="text-base font-bold text-text-heading mt-0.5">인프라 부하 제로화 (Direct Upload &amp; 512MB RAM 극복)</h4>
+                      </div>
+                      <span class="font-mono text-xs text-text-muted mt-1">+</span>
+                    </button>
+                    <div class="acc-body hidden px-4 sm:px-5 pb-4 sm:pb-5 text-sm text-text-body leading-relaxed break-keep">
+                      클라이언트 직접 압축 &amp; 버킷 직업로드 파이프라인과 JVM SerialGC 튜닝을 통해 무료 클라우드(512MB RAM) 환경에서도 OOM 없이 안정적인 프로덕션 운영 달성.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-6 pt-4 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-text-muted">
+                <span>Capacitor Android WebView Back-Stack Controlled</span>
+                <span class="text-accent-mint">JVM: -XX:+UseSerialGC</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- =============================================================== -->
+        <!-- PROJECT B: Ideamory (아이디모리)                                 -->
+        <!-- =============================================================== -->
+        <article class="glass-card glass-card-hover rounded-3xl overflow-hidden border border-white/10">
+          <!-- Top Header -->
+          <div class="p-6 sm:p-8 lg:p-10 border-b border-white/[0.08] bg-gradient-to-br from-accent-mint/[0.07] via-transparent to-transparent">
+            <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
+              <div class="space-y-3 max-w-3xl">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-md bg-accent-mint/15 text-accent-mint border border-accent-mint/30">PROJECT B</span>
+                  <span class="font-mono text-xs px-2.5 py-1 rounded-md bg-white/[0.05] text-text-body border border-white/[0.08]">Mobile First</span>
+                  <span class="font-mono text-xs px-2.5 py-1 rounded-md bg-white/[0.05] text-text-body border border-white/[0.08]">Monorepo</span>
+                  <span class="font-mono text-xs px-2.5 py-1 rounded-md bg-white/[0.05] text-text-body border border-white/[0.08]">NestJS</span>
+                  <span class="font-mono text-xs px-2.5 py-1 rounded-md bg-white/[0.05] text-text-body border border-white/[0.08]">Drizzle ORM</span>
+                  <span class="font-mono text-xs px-2.5 py-1 rounded-md bg-white/[0.05] text-text-body border border-white/[0.08]">pgvector</span>
+                  <span class="font-mono text-xs px-2.5 py-1 rounded-md bg-accent-violet/15 text-accent-violet border border-accent-violet/30">Hybrid RAG</span>
+                </div>
+                <div class="text-xs sm:text-sm font-mono text-accent-mint font-medium">
+                  모바일 퍼스트 AI 지식 서재 (Memory Cache)
+                </div>
+                <h3 class="text-2xl sm:text-3xl font-extrabold text-text-heading tracking-tight">
+                  Ideamory <span class="font-mono text-lg sm:text-xl font-medium text-text-muted">(아이디모리)</span>
+                </h3>
+                <p class="text-base sm:text-lg text-text-heading/95 font-medium leading-relaxed break-keep">
+                  "생각이 떠올랐을 때, 정리하지 말고 0.1초 만에 담아두세요." 폴더·태그 정리의 강박을 없애고, Gemini 768차원 임베딩 · 하이브리드 RAG · 제텔카스텐 지식망이 메모를 자동으로 분류·연결·브리핑해 주는 모바일 퍼스트 AI 지식 서재 (Memory Cache)
+                </p>
+              </div>
+
+              <!-- Links -->
+              <div class="flex flex-wrap items-center gap-3 shrink-0">
+                <a href="#projects" onclick="showToast('Ideamory Live Web Demo 환경으로 연결됩니다.')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-bg-deep bg-accent-mint hover:brightness-110 transition-all">
+                  <span>Live Web Demo</span>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
+                </a>
+                <a href="https://github.com/vivi372" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-text-heading border border-white/15 bg-white/[0.03] hover:bg-white/[0.08] transition-colors">
+                  <span>GitHub Architecture README -&gt;</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Split Body: Left Live Demo Media Viewer + Right 3-Tab Technical Deep-Dive -->
+          <div class="grid grid-cols-1 lg:grid-cols-12">
+
+            <!-- Left: 0.1s Quick Capture Optimistic UI + 2D Zettelkasten Knowledge Graph Viewer -->
+            <div class="lg:col-span-6 p-6 sm:p-8 border-b lg:border-b-0 lg:border-r border-white/[0.08] bg-bg-deep/60 flex flex-col justify-between space-y-5">
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <span class="inline-flex items-center gap-1.5 font-mono text-xs text-accent-mint">
+                    <span class="w-2 h-2 rounded-full bg-accent-mint animate-pulse"></span>
+                    LIVE INTERACTION SIMULATOR · 0.1s 캡처 &amp; 제텔카스텐
+                  </span>
+                  <span class="font-mono text-[11px] text-text-muted">Guest Token + UUIDv7</span>
+                </div>
+
+                <!-- 0.1s Quick Capture Input Sandbox -->
+                <div class="p-3.5 rounded-2xl bg-surface-card border border-white/10 space-y-2.5 mb-4">
+                  <div class="flex gap-2">
+                    <input id="quickMemoInput" type="text" value="pgvector 코사인 연산자(<=>)와 RRF 빈도 가중치로 단문 검색 정확도 개선"
+                      aria-label="아이디모리 퀵 캡처 입력"
+                      class="w-full px-3 py-2 rounded-xl bg-bg-deep border border-white/10 text-xs text-text-heading focus:outline-none focus:border-accent-mint" />
+                    <button type="button" onclick="captureDemoMemo()" class="px-3.5 py-2 rounded-xl bg-accent-mint text-bg-deep font-mono text-xs font-bold shrink-0 hover:brightness-110 transition-all">
+                      0.1s 캡처
+                    </button>
+                  </div>
+                  <div id="capturedMemoResult" class="flex items-center justify-between text-[11px] font-mono text-accent-mint">
+                    <span>✓ UUIDv7 선할당 완료 · AI 자동 분류: [엔지니어링 / RAG]</span>
+                    <span>0ms UI</span>
+                  </div>
+                </div>
+
+                <!-- 2D Zettelkasten Force Graph -->
+                <div class="rounded-2xl bg-[#0D0D12] border border-white/[0.08] p-3">
+                  <svg viewBox="0 0 520 215" class="w-full h-48 sm:h-52">
+                    <g stroke="rgba(99, 102, 241, 0.38)" stroke-width="1.5">
+                      <line x1="260" y1="108" x2="115" y2="55" />
+                      <line x1="260" y1="108" x2="130" y2="165" />
+                      <line x1="260" y1="108" x2="400" y2="58" />
+                      <line x1="260" y1="108" x2="405" y2="162" />
+                      <line x1="115" y1="55" x2="130" y2="165" stroke="rgba(16, 185, 129, 0.35)" stroke-dasharray="4 4" />
+                      <line x1="400" y1="58" x2="405" y2="162" stroke="rgba(139, 92, 246, 0.35)" stroke-dasharray="4 4" />
+                    </g>
+                    <!-- Center Active Node -->
+                    <g>
+                      <circle cx="260" cy="108" r="24" fill="rgba(16, 185, 129, 0.16)" stroke="#10B981" stroke-width="2" />
+                      <circle cx="260" cy="108" r="7" fill="#10B981" />
+                      <text id="graphCenterLabel" x="260" y="146" text-anchor="middle" fill="#F8FAFC" font-size="11" font-family="JetBrains Mono, monospace">Active Note (768d)</text>
+                    </g>
+                    <!-- Connected Knowledge Nodes -->
+                    <g>
+                      <circle cx="115" cy="55" r="13" fill="rgba(99, 102, 241, 0.2)" stroke="#6366F1" stroke-width="1.5" />
+                      <text x="115" y="34" text-anchor="middle" fill="#94A3B8" font-size="10" font-family="JetBrains Mono, monospace">pgvector &lt;=&gt;</text>
+
+                      <circle cx="130" cy="165" r="12" fill="rgba(139, 92, 246, 0.2)" stroke="#8B5CF6" stroke-width="1.5" />
+                      <text x="130" y="191" text-anchor="middle" fill="#94A3B8" font-size="10" font-family="JetBrains Mono, monospace">RRF Ranking</text>
+
+                      <circle cx="400" cy="58" r="13" fill="rgba(16, 185, 129, 0.18)" stroke="#10B981" stroke-width="1.5" />
+                      <text x="400" y="37" text-anchor="middle" fill="#94A3B8" font-size="10" font-family="JetBrains Mono, monospace">FTS Sub-Query</text>
+
+                      <circle cx="405" cy="162" r="12" fill="rgba(99, 102, 241, 0.2)" stroke="#6366F1" stroke-width="1.5" />
+                      <text x="405" y="188" text-anchor="middle" fill="#94A3B8" font-size="10" font-family="JetBrains Mono, monospace">OGP 14d Cache</text>
+                    </g>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="pt-3 border-t border-white/[0.06] flex items-center justify-between font-mono text-[11px] text-text-muted">
+                <span>JWKS Local Verify: 0.0 ms</span>
+                <span class="text-accent-mint">Cosine Match: 4.2 ms</span>
+              </div>
+            </div>
+
+            <!-- Right: 3-Tab Technical Showcase -->
+            <div class="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between">
+              <div class="space-y-4">
+                <div class="font-mono text-xs text-text-muted uppercase tracking-wider">Core Architecture Pillars (탭을 선택해 상세 확인)</div>
+
+                <div class="space-y-3" role="tablist" aria-label="Ideamory 3대 기술 축">
+                  <!-- Tab 1 -->
+                  <div class="rounded-2xl border border-accent-mint/50 bg-accent-mint/[0.07] transition-all" data-acc-group="ideamory" data-acc-index="0">
+                    <button type="button" onclick="selectProjectPillar('ideamory', 0)" class="w-full text-left p-4 sm:p-5 flex items-start justify-between gap-3">
+                      <div>
+                        <span class="font-mono text-[11px] text-accent-mint font-semibold">01 · ZERO-ORGANIZING CAPTURE</span>
+                        <h4 class="text-base font-bold text-text-heading mt-0.5">무가입 0.1초 퀵 캡처 &amp; AI 자동 카테고리 분류</h4>
+                      </div>
+                      <span class="font-mono text-xs text-accent-mint mt-1">ACTIVE</span>
+                    </button>
+                    <div class="acc-body px-4 sm:px-5 pb-4 sm:pb-5 text-sm text-text-body leading-relaxed break-keep">
+                      UUIDv7 선발급과 낙관적 UI 스켈레톤 선저장으로 0.1초 체감 캡처를 제공하며, 백그라운드에서 AI가 본문 문맥을 해석해 적합한 카테고리로 자동 태깅·분류(Zero-Organizing).
+                    </div>
+                  </div>
+
+                  <!-- Tab 2 -->
+                  <div class="rounded-2xl border border-white/[0.08] bg-bg-deep/50 hover:border-white/20 transition-all" data-acc-group="ideamory" data-acc-index="1">
+                    <button type="button" onclick="selectProjectPillar('ideamory', 1)" class="w-full text-left p-4 sm:p-5 flex items-start justify-between gap-3">
+                      <div>
+                        <span class="font-mono text-[11px] text-text-muted font-semibold">02 · SEARCH RELEVANCE</span>
+                        <h4 class="text-base font-bold text-text-heading mt-0.5">하이브리드 RAG &amp; RRF 랭킹 튜닝</h4>
+                      </div>
+                      <span class="font-mono text-xs text-text-muted mt-1">+</span>
+                    </button>
+                    <div class="acc-body hidden px-4 sm:px-5 pb-4 sm:pb-5 text-sm text-text-body leading-relaxed break-keep">
+                      PostgreSQL FTS와 Gemini 임베딩 벡터 검색을 결합하고, LLM 서브쿼리 분해 및 RRF 빈도 가중치 알고리즘으로 단문 메모의 검색 유사도 희석 문제를 해결.
+                    </div>
+                  </div>
+
+                  <!-- Tab 3 -->
+                  <div class="rounded-2xl border border-white/[0.08] bg-bg-deep/50 hover:border-white/20 transition-all" data-acc-group="ideamory" data-acc-index="2">
+                    <button type="button" onclick="selectProjectPillar('ideamory', 2)" class="w-full text-left p-4 sm:p-5 flex items-start justify-between gap-3">
+                      <div>
+                        <span class="font-mono text-[11px] text-text-muted font-semibold">03 · HIGH-EFFICIENCY &amp; SECURITY</span>
+                        <h4 class="text-base font-bold text-text-heading mt-0.5">고효율 백엔드 &amp; 제텔카스텐 지식망</h4>
+                      </div>
+                      <span class="font-mono text-xs text-text-muted mt-1">+</span>
+                    </button>
+                    <div class="acc-body hidden px-4 sm:px-5 pb-4 sm:pb-5 text-sm text-text-body leading-relaxed break-keep">
+                      <code class="font-mono text-text-heading">jose</code> 기반 인메모리 JWKS 서명 검증으로 인증 오버헤드를 0ms로 줄이고, SSRF 차단 OGP 캐시 및 <code class="font-mono text-text-heading">react-force-graph-2d</code> 인터랙티브 지식 연결망 시각화 구축.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-6 pt-4 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-text-muted">
+                <span>Drizzle ORM Native pgvector (&lt;=&gt;)</span>
+                <span class="text-accent-mint">SSRF IP/DNS Guard Enabled</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- [SECTION 5] AI GOVERNANCE & ENGINEERING                               -->
+    <!-- ===================================================================== -->
+    <section id="workflow" class="scroll-mt-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 border-t border-white/[0.06]">
+      <!-- Headline & Sub Copy -->
+      <div id="about" class="scroll-mt-24 max-w-4xl mb-12">
+        <p class="font-mono text-xs uppercase tracking-widest text-accent-mint mb-2">AI Governance &amp; Engineering Excellence</p>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-text-heading tracking-tight leading-tight break-keep">
+          "누구나 AI로 화면을 띄울 수는 있지만, 시스템을 통제하고 무결성을 책임지는 것은 엔지니어링의 영역입니다."
+        </h2>
+        <p class="mt-4 text-base sm:text-lg text-text-body leading-relaxed break-keep">
+          에이전트가 제안하는 무거운 보일러플레이트를 맹종하지 않고, 성능·인덱스·인프라 비용의 한계를 꿰뚫는 아키텍처 설계와 전 계층 관측성으로 프로덕션 품질을 통제합니다.
+        </p>
+      </div>
+
+      <!-- 2-Column Comparison Card: AI Inertia vs Engineering Control -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-10">
+        <!-- Left: AI Vibe Coding Inertia -->
+        <div class="rounded-3xl p-6 sm:p-8 bg-bg-base/80 border border-rose-500/20">
+          <div class="flex items-center justify-between mb-4">
+            <span class="font-mono text-xs font-semibold px-3 py-1 rounded-full bg-rose-500/10 text-rose-400 border border-rose-500/25">
+              AI 관성 (Vibe Coding Anti-Patterns)
+            </span>
+            <span class="font-mono text-xs text-rose-400/80">Uncontrolled Debt</span>
+          </div>
+          <h3 class="text-lg sm:text-xl font-bold text-text-heading mb-4">에이전트 기본 제안에 의존할 때 발생하는 한계</h3>
+          <ul class="space-y-3 text-sm text-text-body">
+            <li class="flex items-start gap-2.5">
+              <span class="font-mono text-rose-400 mt-0.5">✕</span>
+              <span class="break-keep">컨텍스트가 길어질수록 이전 설계 규칙을 망각하고 기존 코드를 덮어쓰는 <strong class="text-text-heading">Context Drift &amp; 회귀 버그</strong></span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="font-mono text-rose-400 mt-0.5">✕</span>
+              <span class="break-keep">무거운 ORM·외부 Auth 왕복·UUIDv4 남용으로 인한 <strong class="text-text-heading">인덱스 파편화 및 레이턴시 누적</strong></span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="font-mono text-rose-400 mt-0.5">✕</span>
+              <span class="break-keep">UI 컴포넌트 내부에 DB/비즈니스 로직이 혼재된 <strong class="text-text-heading">스파게티 계층 침범</strong></span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Right: Engineering Control -->
+        <div class="glass-card rounded-3xl p-6 sm:p-8 border border-accent-mint/30 bg-gradient-to-br from-accent-mint/[0.06] via-transparent to-accent-indigo/[0.05]">
+          <div class="flex items-center justify-between mb-4">
+            <span class="font-mono text-xs font-semibold px-3 py-1 rounded-full bg-accent-mint/15 text-accent-mint border border-accent-mint/30">
+              엔지니어링 통제 (Builder Architecture)
+            </span>
+            <span class="font-mono text-xs text-accent-mint">100% Controlled</span>
+          </div>
+          <h3 class="text-lg sm:text-xl font-bold text-text-heading mb-4">아키텍트가 설계한 가드레일 위에서 AI를 실행 엔진으로 활용</h3>
+          <ul class="space-y-3 text-sm text-text-body">
+            <li class="flex items-start gap-2.5">
+              <span class="font-mono text-accent-mint mt-0.5">✓</span>
+              <span class="break-keep"><strong class="text-text-heading">Notebook LM SSOT + MCP 실시간 질의</strong>로 단일 진실 공급원 기반의 결정론적 구현</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="font-mono text-accent-mint mt-0.5">✓</span>
+              <span class="break-keep"><strong class="text-text-heading">Drizzle ORM · jose 0ms JWKS · UUIDv7</strong> 등 성능·비용 한계를 돌파하는 직접 의사결정</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="font-mono text-accent-mint mt-0.5">✓</span>
+              <span class="break-keep"><strong class="text-text-heading">W3C X-Trace-Id + 3단계 뷰포트 QA + Git PR Diff</strong> 게이트 통과 시에만 프로덕션 병합</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 4 Engineering Differentiation Guardrails Grid -->
+      <div class="mb-6 flex items-center gap-2.5">
+        <span class="text-lg">🛡️</span>
+        <h3 class="text-xl sm:text-2xl font-bold text-text-heading">4대 엔지니어링 차별화 가드레일</h3>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Guardrail 1 -->
+        <div class="glass-card glass-card-hover rounded-2xl p-6 sm:p-7 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-xs font-bold text-accent-violet bg-accent-violet/10 px-2.5 py-1 rounded-md border border-accent-violet/25">GUARDRAIL 01</span>
+            <span class="font-mono text-xs text-accent-mint">1s Pinpoint Debug</span>
+          </div>
+          <h4 class="text-lg font-bold text-text-heading break-keep">
+            전 계층 에러 추적성 (Observability via <code class="font-mono text-accent-violet">X-Trace-Id</code>)
+          </h4>
+          <p class="text-sm text-text-body leading-relaxed break-keep">
+            에러 발생 시 AI에게 막연히 떠넘기지 않고, W3C 32자리 Hex Trace ID와 AOP/MDC를 통해 프론트엔드 에러 토스트부터 백엔드 로그, DB 쿼리 실행 시간까지 1초 만에 핀포인트로 1:1 역추적.
+          </p>
+        </div>
+
+        <!-- Guardrail 2 -->
+        <div class="glass-card glass-card-hover rounded-2xl p-6 sm:p-7 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-xs font-bold text-accent-indigo bg-accent-indigo/10 px-2.5 py-1 rounded-md border border-accent-indigo/25">GUARDRAIL 02</span>
+            <span class="font-mono text-xs text-accent-mint">Anti-Boilerplate</span>
+          </div>
+          <h4 class="text-lg font-bold text-text-heading break-keep">
+            에이전트 보일러플레이트 거부 &amp; 주도적 아키텍처
+          </h4>
+          <p class="text-sm text-text-body leading-relaxed break-keep">
+            AI가 관성적으로 추천하는 무거운 보일러플레이트를 기각하고 엔지니어링 관점에서 최적의 기술을 직접 결정:
+          </p>
+          <ul class="space-y-2 text-xs sm:text-[13px] text-text-body pt-1">
+            <li class="flex items-start gap-2">
+              <span class="text-accent-mint font-mono">•</span>
+              <span class="break-keep">Prisma 대신 복잡한 <code class="font-mono text-text-heading">pgvector</code> 코사인 연산자(<code class="font-mono text-accent-violet">&lt;=&gt;</code>) 및 네이티브 SQL 제어를 위한 <strong class="text-text-heading">Drizzle ORM</strong> 채택.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-accent-mint font-mono">•</span>
+              <span class="break-keep">매 요청 Auth 서버 왕복 오버헤드를 유발하는 기본 SDK 대신, <strong class="text-text-heading">jose 인메모리 JWKS 로컬 서명 검증(0ms)</strong> 직접 구현.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-accent-mint font-mono">•</span>
+              <span class="break-keep">B-Tree 인덱스 파편화와 클라이언트 정합성을 고려해 랜덤 UUIDv4 대신 <strong class="text-text-heading">UUIDv7 선발급 아키텍처</strong> 설계.</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Guardrail 3 -->
+        <div class="glass-card glass-card-hover rounded-2xl p-6 sm:p-7 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-xs font-bold text-accent-mint bg-accent-mint/10 px-2.5 py-1 rounded-md border border-accent-mint/25">GUARDRAIL 03</span>
+            <span class="font-mono text-xs text-accent-mint">Strict Layering</span>
+          </div>
+          <h4 class="text-lg font-bold text-text-heading break-keep">
+            스파게티 코드를 막는 계층 거버넌스 &amp; 코드 컨벤션
+          </h4>
+          <div class="p-2.5 rounded-xl bg-bg-deep border border-white/[0.08] font-mono text-xs text-text-heading text-center">
+            Controller (검증/라우팅) ➔ Service (비즈니스/트랜잭션) ➔ Repository (DB I/O)
+          </div>
+          <p class="text-sm text-text-body leading-relaxed break-keep">
+            계층 간 침범을 엄격히 통제하며, Server Actions 남용을 금지하고 REST API로 책임을 격리합니다. 중복 함수·객체를 과감히 통합·삭제하여 AI로 인한 기술 부채 누적을 원천 차단합니다.
+          </p>
+        </div>
+
+        <!-- Guardrail 4 -->
+        <div class="glass-card glass-card-hover rounded-2xl p-6 sm:p-7 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-xs font-bold text-accent-violet bg-accent-violet/10 px-2.5 py-1 rounded-md border border-accent-violet/25">GUARDRAIL 04</span>
+            <span class="font-mono text-xs text-accent-mint">MCP + 3-Viewport QA</span>
+          </div>
+          <h4 class="text-lg font-bold text-text-heading break-keep">
+            Gemini Notebook SSOT + MCP 기반 명세 주도 오케스트레이션
+          </h4>
+          <p class="text-sm text-text-body leading-relaxed break-keep">
+            아키텍트(<code class="font-mono text-text-heading">Notebook LM SSOT</code> 명세) ↔ 작업자(<code class="font-mono text-text-heading">Agent</code> 구현)의 엄격한 역할 분리 아래 3단계 자동화 파이프라인을 가동합니다:
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 font-mono text-[11px]">
+            <div class="p-2.5 rounded-xl bg-bg-deep border border-white/[0.08]">
+              <div class="text-accent-indigo font-bold">1. MCP 질의 주입</div>
+              <div class="text-text-muted mt-0.5">실시간 SSOT 명세 동기화</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-bg-deep border border-white/[0.08]">
+              <div class="text-accent-violet font-bold">2. 3단계 모바일 QA</div>
+              <div class="text-text-muted mt-0.5">360·390·430px 가로스크롤 0</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-bg-deep border border-accent-mint/25">
+              <div class="text-accent-mint font-bold">3. PR &amp; 플랜 갱신</div>
+              <div class="text-text-muted mt-0.5">git diff 첨부 및 상태 반영</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- [SECTION 6] TECH STACK & CAPABILITIES                                 -->
+    <!-- ===================================================================== -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 border-t border-white/[0.06]">
+      <div class="mb-10">
+        <p class="font-mono text-xs uppercase tracking-widest text-accent-violet mb-2">Tech Stack &amp; Capabilities</p>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-text-heading tracking-tight">역할 및 도메인 기반 기술 스택</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Group 1: Frontend & Mobile -->
+        <div class="glass-card glass-card-hover rounded-2xl p-6">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-accent-violet"></span>
+              <h3 class="text-base font-bold text-text-heading">Frontend &amp; Mobile</h3>
+            </div>
+            <span class="font-mono text-[11px] text-text-muted">0.1s UX &amp; Hybrid WebView</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1.5 rounded-lg bg-white/[0.05] border border-white/10 font-mono text-xs text-text-heading">⚛️ React</span>
+            <span class="px-3 py-1.5 rounded-lg bg-white/[0.05] border border-white/10 font-mono text-xs text-text-heading">▲ Next.js</span>
+            <span class="px-3 py-1.5 rounded-lg bg-white/[0.05] border border-white/10 font-mono text-xs text-text-heading">🔷 TypeScript</span>
+            <span class="px-3 py-1.5 rounded-lg bg-white/[0.05] border border-white/10 font-mono text-xs text-text-heading">🎨 Tailwind CSS</span>
+            <span class="px-3 py-1.5 rounded-lg bg-white/[0.05] border border-white/10 font-mono text-xs text-text-heading">⚡ TanStack Query <span class="text-text-muted">(Optimistic UI)</span></span>
+            <span class="px-3 py-1.5 rounded-lg bg-accent-violet/15 border border-accent-violet/30 font-mono text-xs text-accent-violet">📱 Capacitor (Android)</span>
+          </div>
+        </div>
+
+        <!-- Group 2: Backend & Architecture -->
+        <div class="glass-card glass-card-hover rounded-2xl p-6">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-accent-indigo"></span>
+              <h3 class="text-base font-bold text-text-heading">Backend &amp; Architecture</h3>
+            </div>
+            <span class="font-mono text-[11px] text-text-muted">Strict Layering &amp; Low-RAM</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1.5 rounded-lg bg-accent-indigo/15 border border-accent-indigo/30 font-mono text-xs text-text-heading">🍃 Spring Boot 3 <span class="text-text-muted">(SerialGC)</span></span>
+            <span class="px-3 py-1.5 rounded-lg bg-accent-indigo/15 border border-accent-indigo/30 font-mono text-xs text-text-heading">🐈 NestJS <span class="text-text-muted">(Monorepo)</span></span>
+            <span class="px-3 py-1.5 rounded-lg bg-white/[0.05] border border-white/10 font-mono text-xs text-text-heading">🗄️ MyBatis</span>
+            <span class="px-3 py-1.5 rounded-lg bg-white/[0.05] border border-white/10 font-mono text-xs text-text-heading">💧 Drizzle ORM <span class="text-text-muted">(Native SQL)</span></span>
+            <span class="px-3 py-1.5 rounded-lg bg-white/[0.05] border border-white/10 font-mono text-xs text-text-heading">🟢 Node.js</span>
+          </div>
+        </div>
+
+        <!-- Group 3: Data & AI Infrastructure -->
+        <div class="glass-card glass-card-hover rounded-2xl p-6">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-accent-mint"></span>
+              <h3 class="text-base font-bold text-text-heading">Data &amp; AI Infrastructure</h3>
+            </div>
+            <span class="font-mono text-[11px] text-text-muted">Hybrid RAG &amp; Multimodal</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1.5 rounded-lg bg-white/[0.05] border border-white/10 font-mono text-xs text-text-heading">🐘 PostgreSQL <span class="text-text-muted">(FTS + UUIDv7)</span></span>
+            <span class="px-3 py-1.5 rounded-lg bg-white/[0.05] border border-white/10 font-mono text-xs text-text-heading">⚡ Supabase <span class="text-text-muted">(Direct Upload)</span></span>
+            <span class="px-3 py-1.5 rounded-lg bg-accent-mint/15 border border-accent-mint/30 font-mono text-xs text-accent-mint">🧭 pgvector <span class="text-text-muted">(768d HNSW)</span></span>
+            <span class="px-3 py-1.5 rounded-lg bg-accent-mint/15 border border-accent-mint/30 font-mono text-xs text-accent-mint">✨ Gemini Vision / Embedding API</span>
+          </div>
+        </div>
+
+        <!-- Group 4: Observability & DevOps -->
+        <div class="glass-card glass-card-hover rounded-2xl p-6">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+              <h3 class="text-base font-bold text-text-heading">Observability &amp; DevOps</h3>
+            </div>
+            <span class="font-mono text-[11px] text-text-muted">100% Trace &amp; Zero-Downtime</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1.5 rounded-lg bg-white/[0.05] border border-white/10 font-mono text-xs text-text-heading">🐳 Docker</span>
+            <span class="px-3 py-1.5 rounded-lg bg-accent-mint/15 border border-accent-mint/30 font-mono text-xs text-accent-mint">🔍 AOP &amp; MDC Trace (X-Trace-Id)</span>
+            <span class="px-3 py-1.5 rounded-lg bg-white/[0.05] border border-white/10 font-mono text-xs text-text-heading">🚨 Sentry</span>
+            <span class="px-3 py-1.5 rounded-lg bg-white/[0.05] border border-white/10 font-mono text-xs text-text-heading">▲ Vercel</span>
+            <span class="px-3 py-1.5 rounded-lg bg-white/[0.05] border border-white/10 font-mono text-xs text-text-heading">🚀 Northflank</span>
+            <span class="px-3 py-1.5 rounded-lg bg-white/[0.05] border border-white/10 font-mono text-xs text-text-heading">☁️ Render</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- [SECTION 7] FOOTER & CONTACT                                          -->
+  <!-- ===================================================================== -->
+  <footer class="relative z-10 bg-bg-base/60">
+    <!-- Subtle Gradient Top Divider -->
+    <div class="h-px w-full bg-gradient-to-r from-transparent via-accent-violet/50 to-transparent"></div>
+
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 text-center">
+      <p class="font-mono text-xs uppercase tracking-widest text-accent-mint mb-3">Ready to Ship Production Value</p>
+      <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-text-heading tracking-tight break-keep leading-snug">
+        "준비된 프로덕트 빌더와 함께 비즈니스 가치를 만들어 갈 팀을 찾습니다."
+      </h2>
+
+      <!-- Minimal Centered Action Links -->
+      <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+        <button type="button" onclick="copyEmail('vivi372.builder@gmail.com')" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-accent-indigo to-accent-violet text-text-heading font-mono text-sm font-semibold hover:brightness-110 transition-all shadow-lg shadow-accent-indigo/25">
+          <span>Email</span>
+          <span class="text-xs opacity-80">(vivi372.builder@gmail.com)</span>
+        </button>
+
+        <a href="https://github.com/vivi372" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-white/15 bg-white/[0.04] hover:bg-white/[0.09] text-text-heading font-mono text-sm font-semibold transition-colors">
+          <span>GitHub</span>
+          <span>↗</span>
+        </a>
+
+        <button type="button" onclick="openModal('resumeModal')" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-accent-indigo/50 bg-accent-indigo/10 hover:bg-accent-indigo/20 text-text-heading font-mono text-sm font-semibold transition-colors">
+          <span>Resume (PDF)</span>
+        </button>
+      </div>
+
+      <p class="mt-12 text-xs font-mono text-text-muted">
+        © 2026 박근태.builder() · Full-Stack &amp; AI Product Builder
+      </p>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: CONTACT MODAL                                                -->
+  <!-- ===================================================================== -->
+  <div id="contactModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <div class="glass-card w-full max-w-md rounded-2xl p-6 sm:p-7 border border-white/15 shadow-2xl">
+      <div class="flex items-center justify-between mb-5">
+        <h3 class="text-lg font-bold text-text-heading">Contact · 협업 및 채용 문의</h3>
+        <button type="button" onclick="closeModal('contactModal')" class="p-1.5 rounded-lg text-text-muted hover:text-text-heading hover:bg-white/[0.06]">✕</button>
+      </div>
+      <p class="text-sm text-text-body mb-5">
+        프로덕트 엔지니어링, AI 파이프라인 구축, 풀스택 포지션 제안 등 편하게 연락해 주세요.
+      </p>
+      <div class="space-y-3">
+        <button type="button" onclick="copyEmail('vivi372.builder@gmail.com')" class="w-full flex items-center justify-between p-3.5 rounded-xl bg-bg-deep border border-white/10 hover:border-accent-violet/50 transition-colors">
+          <div class="text-left">
+            <div class="text-xs font-mono text-text-muted">Email (클릭하여 복사)</div>
+            <div class="text-sm font-mono font-semibold text-text-heading">vivi372.builder@gmail.com</div>
+          </div>
+          <span class="px-2.5 py-1 rounded-md bg-accent-indigo/20 text-accent-violet font-mono text-xs">Copy</span>
+        </button>
+        <a href="https://github.com/vivi372" target="_blank" rel="noopener noreferrer" class="w-full flex items-center justify-between p-3.5 rounded-xl bg-bg-deep border border-white/10 hover:border-white/25 transition-colors">
+          <div>
+            <div class="text-xs font-mono text-text-muted">GitHub</div>
+            <div class="text-sm font-mono font-semibold text-text-heading">github.com/vivi372</div>
+          </div>
+          <span class="text-text-muted text-sm">↗</span>
+        </a>
+        <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="w-full flex items-center justify-between p-3.5 rounded-xl bg-bg-deep border border-white/10 hover:border-white/25 transition-colors">
+          <div>
+            <div class="text-xs font-mono text-text-muted">LinkedIn</div>
+            <div class="text-sm font-mono font-semibold text-text-heading">linkedin.com/in/vivi372</div>
+          </div>
+          <span class="text-text-muted text-sm">↗</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: 10-SECOND SUMMARY RESUME MODAL                               -->
+  <!-- ===================================================================== -->
+  <div id="resumeModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <div class="glass-card w-full max-w-lg rounded-2xl p-6 sm:p-7 border border-white/15 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <span class="font-mono text-[11px] text-accent-mint uppercase">10-Second Executive Summary</span>
+          <h3 class="text-lg font-bold text-text-heading">vivi372 · AI Product Builder 이력서</h3>
+        </div>
+        <button type="button" onclick="closeModal('resumeModal')" class="p-1.5 rounded-lg text-text-muted hover:text-text-heading hover:bg-white/[0.06]">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs sm:text-sm text-text-body bg-bg-deep p-4 rounded-xl border border-white/[0.08]">
+        <p><strong class="text-text-heading">핵심 정체성:</strong> 기획·디자인·풀스택·AI 오케스트레이션 엔드투엔드 빌더</p>
+        <p><strong class="text-text-heading">대표 출시작:</strong> 오늘의 뚝딱 (Spring Boot 3 + Gemini Vision), Ideamory (NestJS + pgvector Hybrid RAG)</p>
+        <p><strong class="text-text-heading">정량 성과:</strong> 0.1s(체감 0ms) 캡처 UX, 0MB 서버 파일 부하, 100% W3C 분산 추적, 20/20 &amp; 128 테스트 무결점 통과</p>
+      </div>
+
+      <div class="mt-5 flex flex-col sm:flex-row gap-2.5">
+        <button type="button" onclick="window.print()" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-accent-indigo to-accent-violet text-text-heading text-sm font-semibold hover:brightness-110">
+          PDF로 인쇄 / 저장
+        </button>
+        <button type="button" onclick="closeModal('resumeModal'); showToast('Notion 요약 이력서 링크가 준비되었습니다.')" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-white/15 bg-white/[0.04] text-text-heading text-sm font-semibold hover:bg-white/[0.08]">
+          Notion 이력서 보기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TOAST NOTIFICATION CONTAINER (NO alert() USED)                        -->
+  <!-- ===================================================================== -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+    <div class="glass-card px-4 py-3 rounded-xl border border-accent-mint/40 bg-bg-base/95 shadow-2xl flex items-center gap-2.5">
+      <span class="w-2 h-2 rounded-full bg-accent-mint"></span>
+      <span id="toastMessage" class="text-xs sm:text-sm font-medium text-text-heading"></span>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- INTERACTIVE JAVASCRIPT                                                -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * 1. Mobile Menu Toggle & Smooth Scrollspy
+     */
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+
+    function closeMobileMenu() {
+      mobileMenu.classList.add('hidden');
+    }
+
+    function updateScrollspy() {
+      const sections = ['projects', 'workflow', 'about'];
+      const scrollPos = window.scrollY + 180;
+      let activeId = '';
+
+      sections.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el && el.offsetTop <= scrollPos) {
+          activeId = id;
+        }
+      });
+
+      document.querySelectorAll('.nav-spy-link').forEach((link) => {
+        const target = link.getAttribute('data-nav-link');
+        if (target === activeId) {
+          link.classList.add('text-text-heading', 'bg-white/[0.07]');
+          link.classList.remove('text-text-body');
+        } else {
+          link.classList.remove('text-text-heading', 'bg-white/[0.07]');
+          link.classList.add('text-text-body');
+        }
+      });
+    }
+
+    window.addEventListener('scroll', updateScrollspy, { passive: true });
+
+    /**
+     * 2. Real-Time Terminal Log Typing Animation (Hero Section v2.0)
+     */
+    const terminalLogs = [
+      { text: '[INIT] Worker Agent connected via MCP (Notebook LM SSOT)', cls: 'text-accent-violet' },
+      { text: '[TRACE] X-Trace-Id: 4bf92f3577b34da6a3ce929d0e0e4736 injected', cls: 'text-sky-400' },
+      { text: '[VISION] Gemini Flash Lite: Parsed 14 items from receipt (Latency: 412ms)', cls: 'text-amber-300' },
+      { text: '[SQL] Drizzle ORM: pgvector cosine match (<=>) executed in 4.2ms', cls: 'text-accent-indigo' },
+      { text: '[STATUS] All 20/20 Production Scenarios Verified.', cls: 'text-accent-mint font-semibold' },
+      { text: 'vivi372@builder:~$ _', cls: 'text-text-heading animate-pulse' }
+    ];
+
+    let terminalTimerIds = [];
+
+    function runTerminalAnimation() {
+      const container = document.getElementById('terminalOutput');
+      if (!container) return;
+
+      terminalTimerIds.forEach(clearTimeout);
+      terminalTimerIds = [];
+      container.innerHTML = '';
+
+      terminalLogs.forEach((log, idx) => {
+        const timerId = setTimeout(() => {
+          const line = document.createElement('div');
+          line.className = `${log.cls} break-all`;
+          line.textContent = log.text;
+          container.appendChild(line);
+          container.scrollTop = container.scrollHeight;
+        }, idx * 480);
+        terminalTimerIds.push(timerId);
+      });
+    }
+
+    function restartTerminal() {
+      runTerminalAnimation();
+      showToast('실시간 엔진 로그 애니메이션을 다시 재생합니다.');
+    }
+
+    /**
+     * 3. Featured Projects 3-Pillar Accordion/Tab Selector
+     */
+    function selectProjectPillar(group, activeIndex) {
+      const cards = document.querySelectorAll(`[data-acc-group="${group}"]`);
+      const isIdeamory = group === 'ideamory';
+
+      cards.forEach((card, idx) => {
+        const badge = card.querySelector('button span:first-child');
+        const indicator = card.querySelector('button span:last-child');
+        const body = card.querySelector('.acc-body');
+
+        if (idx === activeIndex) {
+          card.classList.remove('border-white/[0.08]', 'bg-bg-deep/50');
+          card.classList.add(
+            isIdeamory ? 'border-accent-mint/50' : 'border-accent-violet/50',
+            isIdeamory ? 'bg-accent-mint/[0.07]' : 'bg-accent-violet/[0.07]'
+          );
+          badge.className = `font-mono text-[11px] font-semibold ${isIdeamory ? 'text-accent-mint' : 'text-accent-violet'}`;
+          indicator.className = `font-mono text-xs mt-1 ${isIdeamory ? 'text-accent-mint' : 'text-accent-violet'}`;
+          indicator.textContent = 'ACTIVE';
+          body.classList.remove('hidden');
+        } else {
+          card.classList.remove(
+            'border-accent-mint/50', 'bg-accent-mint/[0.07]',
+            'border-accent-violet/50', 'bg-accent-violet/[0.07]'
+          );
+          card.classList.add('border-white/[0.08]', 'bg-bg-deep/50');
+          badge.className = 'font-mono text-[11px] text-text-muted font-semibold';
+          indicator.className = 'font-mono text-xs text-text-muted mt-1';
+          indicator.textContent = '+';
+          body.classList.add('hidden');
+        }
+      });
+    }
+
+    /**
+     * 4. Interactive Mini-Demos inside Project Showcases
+     */
+    let fifoDeducted = false;
+    function executeFifoCooking() {
+      if (fifoDeducted) {
+        showToast('이미 선입선출(FIFO) 차감이 완료되었습니다. 초기화를 눌러 다시 테스트하세요.');
+        return;
+      }
+      fifoDeducted = true;
+      document.getElementById('qty-pork').textContent = '300g (-300g)';
+      document.getElementById('qty-pork').classList.add('text-accent-mint');
+      document.getElementById('qty-kimchi').textContent = '150g (-250g)';
+      document.getElementById('qty-kimchi').classList.add('text-accent-mint');
+      document.getElementById('qty-onion').textContent = '1대 (-1대)';
+      document.getElementById('qty-onion').classList.add('text-accent-mint');
+      document.getElementById('fifoTxStatus').textContent = '✓ FIFO TX Committed (Trace: 4bf92f35)';
+      showToast('유통기한 임박 LOT 우선 차감(FIFO) 트랜잭션이 무결성 검증과 함께 완료되었습니다.');
+    }
+
+    function resetDduktakDemo() {
+      fifoDeducted = false;
+      document.getElementById('qty-pork').textContent = '600g';
+      document.getElementById('qty-pork').classList.remove('text-accent-mint');
+      document.getElementById('qty-kimchi').textContent = '400g';
+      document.getElementById('qty-kimchi').classList.remove('text-accent-mint');
+      document.getElementById('qty-onion').textContent = '2대';
+      document.getElementById('qty-onion').classList.remove('text-accent-mint');
+      document.getElementById('fifoTxStatus').textContent = 'TX Ready · Optimistic Lock';
+    }
+
+    function captureDemoMemo() {
+      const input = document.getElementById('quickMemoInput');
+      const result = document.getElementById('capturedMemoResult');
+      const label = document.getElementById('graphCenterLabel');
+      const val = (input.value || '').trim();
+      if (!val) return;
+
+      const shortTitle = val.length > 18 ? `${val.slice(0, 18)}...` : val;
+      result.innerHTML = '<span>✓ [019a7c2e] 0.1s 선저장 완료 · AI 자동 분류됨</span><span>0ms UI</span>';
+      if (label) label.textContent = shortTitle;
+      showToast('게스트 토큰 + UUIDv7 선발급으로 0.1초 낙관적 UI 캡처가 완료되었습니다.');
+    }
+
+    /**
+     * 5. Modal & Toast Helpers + Clipboard Copy (iFrame-safe execCommand)
+     */
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    }
+
+    ['contactModal', 'resumeModal'].forEach((modalId) => {
+      const el = document.getElementById(modalId);
+      el.addEventListener('click', (e) => {
+        if (e.target === el) closeModal(modalId);
+      });
+    });
+
+    let toastTimeout = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toastMessage');
+      msgEl.textContent = message;
+
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-3');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2800);
+    }
+
+    function copyEmail(email) {
+      try {
+        const tempInput = document.createElement('textarea');
+        tempInput.value = email;
+        tempInput.style.position = 'fixed';
+        tempInput.style.opacity = '0';
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+        showToast(`이메일 주소(${email})가 클립보드에 복사되었습니다.`);
+      } catch (err) {
+        showToast('복사에 실패했습니다. 직접 선택해 복사해 주세요.');
+      }
+    }
+
+    window.addEventListener('load', () => {
+      runTerminalAnimation();
+      updateScrollspy();
+    });
+  </script>
+</body>
+</html>
