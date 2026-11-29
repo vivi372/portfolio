@@ -150,9 +150,9 @@ const ROLE_PROFILES: Record<RoleKey, RoleProfile> = {
     label: '풀스택 개발자',
     brandSuffix: '.dev()',
     pageTitle: '박근태.dev() | 풀스택 개발자',
-    heroTitlePrefix: '프론트엔드부터 백엔드, DB 설계까지 ',
-    heroHighlight: '직접 구현하고 끝까지 운영하는',
-    heroTitleSuffix: ' 풀스택 개발자입니다.',
+    heroTitlePrefix: '생활 속 불편함을 ',
+    heroHighlight: '직접 동작하는 웹앱 서비스',
+    heroTitleSuffix: '로 구현합니다.',
     heroDescription: 'fullstack',
     contactDescription:
       '웹 프론트엔드, 백엔드 API 설계, 풀스택 개발 포지션 제안 등 편하게 연락해 주세요.',
@@ -471,9 +471,8 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
                 </p>
               ) : (
                 <p className="text-base sm:text-lg text-text-body leading-relaxed break-keep">
-                  React와 Next.js 기반의 웹앱 UI부터 Spring Boot 3, NestJS 백엔드, PostgreSQL과 AI 파이프라인 연동까지 서비스 전 계층을 직접 개발하고 배포했습니다. 아래 시뮬레이터에서{' '}
-                  <strong className="text-text-heading font-semibold">오늘의 뚝딱</strong>과{' '}
-                  <strong className="text-text-heading font-semibold">Ideamory</strong>의 실제 동작을 바로 확인해 보세요.
+                  냉장고 속 식재료를 관리하는 <strong className="text-text-heading font-semibold">오늘의 뚝딱</strong>과, 떠오른 생각을 0.1초 만에 남기는{' '}
+                  <strong className="text-text-heading font-semibold">Ideamory</strong>를 프론트엔드부터 백엔드 배포까지 직접 구현했습니다. 설명 대신 아래 시뮬레이터에서 바로 체험해 보실 수 있습니다.
                 </p>
               )}
 
