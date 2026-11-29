@@ -116,6 +116,8 @@ const RESUME_SCOPED_CSS = `
   padding-bottom: 0.45rem;
   border-bottom: 1.5px solid #e2e8f0;
   margin-bottom: 0.9rem;
+  break-after: avoid;
+  page-break-after: avoid;
 }
 
 .resume-section-bar {
@@ -174,6 +176,11 @@ const RESUME_SCOPED_CSS = `
   .avoid-break {
     break-inside: avoid;
     page-break-inside: avoid;
+  }
+
+  .print-page-break {
+    break-before: page;
+    page-break-before: always;
   }
 
   .resume-a4-sheet a {
@@ -370,8 +377,62 @@ export default function ResumePage({ roleKey }: { roleKey: PortfolioRoleKey }) {
           </div>
         </section>
 
-        {/* ==================== 3. CORE PROJECTS ==================== */}
-        <section className="mb-6">
+        {/* ==================== 3. EXPERIENCE ==================== */}
+        <section className="mb-6 avoid-break">
+          <h2 className="resume-section-title">
+            <span className="resume-section-bar" />
+            업무 경력 <span className="text-slate-400 font-semibold text-xs ml-0.5">Experience</span>
+          </h2>
+
+          <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-5 px-1">
+            <div className="sm:col-span-3">
+              <div className="text-[14.5px] font-extrabold text-slate-900">프로와이즈</div>
+              <div className="text-xs font-semibold resume-accent-text mt-0.5">SI 개발자</div>
+              <div className="text-[11.5px] resume-font-mono text-slate-500 mt-1">20XX.XX ~ 20XX.XX</div>
+            </div>
+            <div className="sm:col-span-9 sm:border-l sm:border-slate-200 sm:pl-5">
+              <div className="text-[13px] font-bold text-slate-800 mb-1.5">
+                은행 모바일 앱 웹뷰 및 어드민 페이지 개발 운영
+              </div>
+              <ul className="space-y-1.5 text-[12.5px] text-slate-700 leading-relaxed list-disc list-outside ml-4">
+                <li>은행 모바일 앱 내 하이브리드 웹뷰 화면 개발 및 단말 UI/예외 처리 검수 대응</li>
+                <li>내부 운영 관리용 어드민 백오피스 페이지(JSP) 및 데이터 조회 수정(CRUD) 기능 구현</li>
+                <li>레거시 Spring MVC 환경에서 요구사항에 맞춘 화면 구성, 백엔드 로직 작성 및 SQL 쿼리 개발</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        {/* ==================== 4. EDUCATION ==================== */}
+        <section className="mb-6 avoid-break">
+          <h2 className="resume-section-title">
+            <span className="resume-section-bar" />
+            학력 및 교육 이력 <span className="text-slate-400 font-semibold text-xs ml-0.5">Education</span>
+          </h2>
+
+          <div className="space-y-2 px-1 text-[12.5px]">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 py-1 border-b border-slate-100">
+              <div>
+                <span className="font-bold text-slate-900">[대학교명]</span>
+                <span className="text-slate-400 mx-1.5">·</span>
+                <span className="text-slate-700">[전공명] 학사 졸업</span>
+              </div>
+              <span className="text-[11.5px] resume-font-mono text-slate-500">20XX.XX ~ 20XX.XX</span>
+            </div>
+
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 py-1">
+              <div>
+                <span className="font-bold text-slate-900">[교육/부트캠프명]</span>
+                <span className="text-slate-400 mx-1.5">·</span>
+                <span className="text-slate-700">[과정명 수료]</span>
+              </div>
+              <span className="text-[11.5px] resume-font-mono text-slate-500">20XX.XX ~ 20XX.XX</span>
+            </div>
+          </div>
+        </section>
+
+        {/* ==================== 5. CORE PROJECTS ==================== */}
+        <section className="print-page-break">
           <h2 className="resume-section-title">
             <span className="resume-section-bar" />
             핵심 프로젝트 <span className="text-slate-400 font-semibold text-xs ml-0.5">Projects</span>
@@ -509,60 +570,6 @@ export default function ResumePage({ roleKey }: { roleKey: PortfolioRoleKey }) {
                 </li>
               </ul>
             </article>
-          </div>
-        </section>
-
-        {/* ==================== 4. EXPERIENCE ==================== */}
-        <section className="mb-6 avoid-break">
-          <h2 className="resume-section-title">
-            <span className="resume-section-bar" />
-            업무 경력 <span className="text-slate-400 font-semibold text-xs ml-0.5">Experience</span>
-          </h2>
-
-          <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-5 px-1">
-            <div className="sm:col-span-3">
-              <div className="text-[14.5px] font-extrabold text-slate-900">프로와이즈</div>
-              <div className="text-xs font-semibold resume-accent-text mt-0.5">SI 개발자</div>
-              <div className="text-[11.5px] resume-font-mono text-slate-500 mt-1">20XX.XX ~ 20XX.XX</div>
-            </div>
-            <div className="sm:col-span-9 sm:border-l sm:border-slate-200 sm:pl-5">
-              <div className="text-[13px] font-bold text-slate-800 mb-1.5">
-                은행 모바일 앱 웹뷰 및 어드민 페이지 개발 운영
-              </div>
-              <ul className="space-y-1.5 text-[12.5px] text-slate-700 leading-relaxed list-disc list-outside ml-4">
-                <li>은행 모바일 앱 내 하이브리드 웹뷰 화면 개발 및 단말 UI/예외 처리 검수 대응</li>
-                <li>내부 운영 관리용 어드민 백오피스 페이지(JSP) 및 데이터 조회 수정(CRUD) 기능 구현</li>
-                <li>레거시 Spring MVC 환경에서 요구사항에 맞춘 화면 구성, 백엔드 로직 작성 및 SQL 쿼리 개발</li>
-              </ul>
-            </div>
-          </div>
-        </section>
-
-        {/* ==================== 5. EDUCATION ==================== */}
-        <section className="avoid-break">
-          <h2 className="resume-section-title">
-            <span className="resume-section-bar" />
-            학력 및 교육 이력 <span className="text-slate-400 font-semibold text-xs ml-0.5">Education</span>
-          </h2>
-
-          <div className="space-y-2 px-1 text-[12.5px]">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 py-1 border-b border-slate-100">
-              <div>
-                <span className="font-bold text-slate-900">[대학교명]</span>
-                <span className="text-slate-400 mx-1.5">·</span>
-                <span className="text-slate-700">[전공명] 학사 졸업</span>
-              </div>
-              <span className="text-[11.5px] resume-font-mono text-slate-500">20XX.XX ~ 20XX.XX</span>
-            </div>
-
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 py-1">
-              <div>
-                <span className="font-bold text-slate-900">[교육/부트캠프명]</span>
-                <span className="text-slate-400 mx-1.5">·</span>
-                <span className="text-slate-700">[과정명 수료]</span>
-              </div>
-              <span className="text-[11.5px] resume-font-mono text-slate-500">20XX.XX ~ 20XX.XX</span>
-            </div>
           </div>
         </section>
       </main>
