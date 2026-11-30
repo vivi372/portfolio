@@ -388,7 +388,7 @@ export default function ResumePage({ roleKey }: { roleKey: PortfolioRoleKey }) {
             <div className="sm:col-span-3">
               <div className="text-[14.5px] font-extrabold text-slate-900">프로와이즈</div>
               <div className="text-xs font-semibold resume-accent-text mt-0.5">SI 개발자</div>
-              <div className="text-[11.5px] resume-font-mono text-slate-500 mt-1">20XX.XX ~ 20XX.XX</div>
+              <div className="text-[11.5px] resume-font-mono text-slate-500 mt-1">2024.11 ~ 2025.04</div>
             </div>
             <div className="sm:col-span-9 sm:border-l sm:border-slate-200 sm:pl-5">
               <div className="text-[13px] font-bold text-slate-800 mb-1.5">
@@ -413,20 +413,20 @@ export default function ResumePage({ roleKey }: { roleKey: PortfolioRoleKey }) {
           <div className="space-y-2 px-1 text-[12.5px]">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 py-1 border-b border-slate-100">
               <div>
-                <span className="font-bold text-slate-900">[대학교명]</span>
+                <span className="font-bold text-slate-900">안양대학교</span>
                 <span className="text-slate-400 mx-1.5">·</span>
-                <span className="text-slate-700">[전공명] 학사 졸업</span>
+                <span className="text-slate-700">전기전자공학과 학사 졸업</span>
               </div>
-              <span className="text-[11.5px] resume-font-mono text-slate-500">20XX.XX ~ 20XX.XX</span>
+              <span className="text-[11.5px] resume-font-mono text-slate-500">2016.03 ~ 2020.02</span>
             </div>
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 py-1">
               <div>
-                <span className="font-bold text-slate-900">[교육/부트캠프명]</span>
+                <span className="font-bold text-slate-900">이젠컴퓨터학원</span>
                 <span className="text-slate-400 mx-1.5">·</span>
-                <span className="text-slate-700">[과정명 수료]</span>
+                <span className="text-slate-700">풀스택 개발자 수료</span>
               </div>
-              <span className="text-[11.5px] resume-font-mono text-slate-500">20XX.XX ~ 20XX.XX</span>
+              <span className="text-[11.5px] resume-font-mono text-slate-500">2024.04 ~ 2024.10</span>
             </div>
           </div>
         </section>
