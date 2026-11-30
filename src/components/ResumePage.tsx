@@ -141,7 +141,7 @@ const RESUME_SCOPED_CSS = `
 
 @page {
   size: A4 portrait;
-  margin: 12mm 14mm;
+  margin: 0;
 }
 
 @media print {
@@ -168,7 +168,7 @@ const RESUME_SCOPED_CSS = `
     width: 100% !important;
     min-height: auto !important;
     margin: 0 !important;
-    padding: 0 !important;
+    padding: 12mm 14mm !important;
     box-shadow: none !important;
     border-radius: 0 !important;
   }
@@ -181,6 +181,7 @@ const RESUME_SCOPED_CSS = `
   .print-page-break {
     break-before: page;
     page-break-before: always;
+    padding-top: 12mm !important;
   }
 
   .resume-a4-sheet a {
