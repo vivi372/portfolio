@@ -253,7 +253,7 @@ export default function ResumePage({ roleKey }: { roleKey: PortfolioRoleKey }) {
             </div>
             <div className="flex items-center gap-1.5">
               <span className="text-slate-400 font-sans font-semibold text-[11px] w-14 sm:w-auto">Phone</span>
-              <span className="text-slate-800">[010-XXXX-XXXX]</span>
+              <span className="text-slate-800">010-4178-3799</span>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="text-slate-400 font-sans font-semibold text-[11px] w-14 sm:w-auto">GitHub</span>
@@ -263,18 +263,16 @@ export default function ResumePage({ roleKey }: { roleKey: PortfolioRoleKey }) {
                 rel="noopener noreferrer"
                 className="resume-accent-text font-medium hover:underline"
               >
-                github.com/vivi372
+                vivi372 ↗
               </a>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="text-slate-400 font-sans font-semibold text-[11px] w-14 sm:w-auto">Portfolio</span>
               <a
-                href={variant.portfolioUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+                href={portfolioHref}
                 className="resume-accent-text font-medium hover:underline"
               >
-                {variant.portfolioLabel}
+                포트폴리오 보기 ↗
               </a>
             </div>
           </div>

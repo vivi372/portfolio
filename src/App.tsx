@@ -384,8 +384,6 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
             <div className="h-4 w-px bg-white/10 mx-1.5" />
             <a
               href={resumeHref}
-              target="_blank"
-              rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-mono font-semibold text-text-heading bg-accent-indigo/15 border border-accent-indigo/60 hover:bg-accent-indigo/25 transition-all shadow-lg shadow-accent-indigo/15"
             >
               <svg className="w-3.5 h-3.5 text-accent-violet" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
@@ -445,8 +443,6 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
             <div className="pt-2">
               <a
                 href={resumeHref}
-                target="_blank"
-                rel="noopener noreferrer"
                 onClick={() => setMobileMenuOpen(false)}
                 className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs font-mono font-semibold text-text-heading bg-accent-indigo/20 border border-accent-indigo/60"
               >
@@ -1477,8 +1473,6 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
 
             <a
               href={resumeHref}
-              target="_blank"
-              rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-accent-indigo/50 bg-accent-indigo/10 hover:bg-accent-indigo/20 text-text-heading font-mono text-sm font-semibold transition-colors"
             >
               <span>이력서 (PDF)</span>
