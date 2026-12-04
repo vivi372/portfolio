@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-export type PortfolioRoleKey = 'k7x' | 'm4p';
+export type PortfolioRoleKey = 'k7x' | 'm4p' | 'v8n';
 
 interface ResumeVariant {
   badge: string;
@@ -33,11 +33,21 @@ const RESUME_VARIANTS: Record<PortfolioRoleKey, ResumeVariant> = {
     portfolioLabel: 'vivi372.github.io/portfolio/m4p',
     portfolioRoute: 'm4p',
   },
+  v8n: {
+    badge: 'Backend Developer',
+    subtitle: '백엔드 개발자',
+    pageTitle: '박근태 이력서 | 백엔드 개발자',
+    summaryLead:
+      '계층 분리된 서버 아키텍처와 관측 가능한 로그 파이프라인으로 안정적인 백엔드 시스템을 설계·운영하는 개발자입니다.',
+    portfolioUrl: 'https://vivi372.github.io/portfolio/v8n',
+    portfolioLabel: 'vivi372.github.io/portfolio/v8n',
+    portfolioRoute: 'v8n',
+  },
 };
 
 function buildSiblingHref(targetRoute: string): string {
   if (typeof window === 'undefined') return `/${targetRoute}`;
-  const cleanPath = window.location.pathname.replace(/\/?(k7x|m4p|r7k|r4m)\/?$/i, '').replace(/\/$/, '');
+  const cleanPath = window.location.pathname.replace(/\/?(k7x|m4p|v8n|r7k|r4m|r8n)\/?$/i, '').replace(/\/$/, '');
   return `${cleanPath}/${targetRoute}`;
 }
 
@@ -192,6 +202,7 @@ const RESUME_SCOPED_CSS = `
 
 export default function ResumePage({ roleKey }: { roleKey: PortfolioRoleKey }) {
   const variant = RESUME_VARIANTS[roleKey];
+  const isBackend = roleKey === 'v8n';
   const portfolioHref = buildSiblingHref(variant.portfolioRoute);
 
   useEffect(() => {
@@ -290,20 +301,20 @@ export default function ResumePage({ roleKey }: { roleKey: PortfolioRoleKey }) {
             <p className="text-[13.5px] font-semibold text-slate-900 mb-2.5 leading-snug">
               {variant.summaryLead}
             </p>
-            <ul className="space-y-1.5 text-[12.5px] text-slate-700 leading-relaxed">
-              <li className="flex items-start gap-2">
+            <ul className="flex flex-col gap-1.5 text-[12.5px] text-slate-700 leading-relaxed">
+              <li className={`flex items-start gap-2 ${isBackend ? 'order-3' : 'order-1'}`}>
                 <span className="resume-accent-text font-bold mt-[1px]">▪</span>
                 <span>
                   <strong className="text-slate-900">AI 협업 통제 및 월권 방지:</strong> 에이전트가 캐시를 과신하거나 기획 개발 검증의 경계를 넘어 월권하지 않도록, Gemini Notebook에 단일 명세를 고정하고 구현 에이전트와 테스터 에이전트를 분리해 운영합니다.
                 </span>
               </li>
-              <li className="flex items-start gap-2">
+              <li className={`flex items-start gap-2 ${isBackend ? 'order-1' : 'order-2'}`}>
                 <span className="resume-accent-text font-bold mt-[1px]">▪</span>
                 <span>
                   <strong className="text-slate-900">전 계층 아키텍처 일관성 유지:</strong> Controller–Service–Repository 3계층 분리와 도메인 격리를 원칙으로 두고, <code className="resume-code-inline">INV_WARN_*</code>이나 <code className="resume-code-inline">SYS_ERROR_*</code>처럼 규격화한 백엔드 에러 코드와 프론트엔드 UI 처리를 일대일로 연동해 예외 흐름을 통제합니다.
                 </span>
               </li>
-              <li className="flex items-start gap-2">
+              <li className={`flex items-start gap-2 ${isBackend ? 'order-2' : 'order-3'}`}>
                 <span className="resume-accent-text font-bold mt-[1px]">▪</span>
                 <span>
                   <strong className="text-slate-900">로그와 시각 증적 중심의 검증:</strong> <code className="resume-code-inline">X-Trace-Id</code> 기반의 전 계층 로깅으로 장애 원인을 빠르게 추적하며, 실브라우저 통합 테스트 GIF와 Trace 로그, 그리고 직접 실사용 검증을 통과한 코드만 프로덕션에 배포합니다.
@@ -349,7 +360,7 @@ export default function ResumePage({ roleKey }: { roleKey: PortfolioRoleKey }) {
               </div>
             </div>
 
-            <div className="border border-slate-200/90 rounded-lg px-3.5 py-2.5 bg-white">
+            <div className={`border border-slate-200/90 rounded-lg px-3.5 py-2.5 bg-white ${isBackend ? 'order-4' : 'order-3'}`}>
               <div className="text-[11px] font-bold uppercase tracking-wider resume-accent-text mb-1.5">
                 프론트엔드 &amp; 모바일
               </div>
@@ -365,7 +376,7 @@ export default function ResumePage({ roleKey }: { roleKey: PortfolioRoleKey }) {
               </div>
             </div>
 
-            <div className="border border-slate-200/90 rounded-lg px-3.5 py-2.5 bg-white">
+            <div className={`border border-slate-200/90 rounded-lg px-3.5 py-2.5 bg-white ${isBackend ? 'order-3' : 'order-4'}`}>
               <div className="text-[11px] font-bold uppercase tracking-wider resume-accent-text mb-1.5">
                 관측성 &amp; 배포
               </div>
@@ -439,13 +450,13 @@ export default function ResumePage({ roleKey }: { roleKey: PortfolioRoleKey }) {
             핵심 프로젝트 <span className="text-slate-400 font-semibold text-xs ml-0.5">Projects</span>
           </h2>
 
-          <div className="space-y-5">
+          <div className="flex flex-col gap-5">
             {/* Project 1: Ideamory */}
-            <article className="border border-slate-200/90 rounded-xl p-4 bg-white avoid-break">
+            <article className={`border border-slate-200/90 rounded-xl p-4 bg-white avoid-break ${isBackend ? 'order-2' : 'order-1'}`}>
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2 pb-2.5 mb-3 border-b border-slate-100">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs resume-font-mono font-bold resume-accent-text">01</span>
+                    <span className="text-xs resume-font-mono font-bold resume-accent-text">{isBackend ? '02' : '01'}</span>
                     <h3 className="text-[16px] font-extrabold text-slate-900">Ideamory (아이디모리)</h3>
                     <span className="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
                       2026.11 · 1인 개발
@@ -490,28 +501,28 @@ export default function ResumePage({ roleKey }: { roleKey: PortfolioRoleKey }) {
                 )}
               </div>
 
-              <ul className="space-y-2 text-[12.5px] text-slate-700 leading-relaxed list-disc list-outside ml-4">
-                <li>
+              <ul className="flex flex-col gap-2 text-[12.5px] text-slate-700 leading-relaxed list-disc list-outside ml-4">
+                <li className={isBackend ? 'order-3' : 'order-1'}>
                   <strong className="text-slate-900">무가입 즉시 진입 및 비동기 AI 분류:</strong> 단말 고유 게스트 토큰과 낙관적 UI를 적용해 회원가입 없이 앱 진입 직후 메모를 저장하고, 백그라운드 AI 문맥 분석으로 카테고리를 자동 분류하는 파이프라인을 구축했습니다.
                 </li>
-                <li>
+                <li className={isBackend ? 'order-1' : 'order-2'}>
                   <strong className="text-slate-900">인증 지연 제거 및 쿼리 직접 제어:</strong> 무거운 Supabase SDK 대신 <code className="resume-code-inline">jose</code> 기반 인메모리 JWKS 로컬 서명 검증으로 외부 인증 왕복을 없앴으며, Drizzle ORM을 채택해 <code className="resume-code-inline">pgvector</code> 연산자와 FTS 전문 검색 쿼리를 직접 제어했습니다.
                 </li>
-                <li>
+                <li className={isBackend ? 'order-2' : 'order-3'}>
                   <strong className="text-slate-900">문장형 질문을 위한 하이브리드 RAG 튜닝:</strong> 긴 문장형 질문에서 코사인 유사도가 낮아지는 문제를 해결하기 위해 초경량 LLM으로 질문을 2~3개 서브쿼리로 분해하고, FTS와 벡터 검색 결과에 RRF 가중치를 적용해 검색 정확도를 높였습니다.
                 </li>
-                <li>
+                <li className="order-4">
                   <strong className="text-slate-900">명세 기반 AI 협업 및 PR 코드리뷰 파이프라인:</strong> Gemini Notebook에 단일 명세를 고정해 에이전트의 월권을 막고, 구현과 테스터 에이전트를 분리해 <strong>약 55건의 PR 코드리뷰</strong>를 거치며 누락된 기능과 엣지 케이스, 계층 분리 위반을 사전에 걸러냈습니다.
                 </li>
               </ul>
             </article>
 
             {/* Project 2: 오늘의 뚝딱 (Dduktak) */}
-            <article className="border border-slate-200/90 rounded-xl p-4 bg-white avoid-break">
+            <article className={`border border-slate-200/90 rounded-xl p-4 bg-white avoid-break ${isBackend ? 'order-1' : 'order-2'}`}>
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2 pb-2.5 mb-3 border-b border-slate-100">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs resume-font-mono font-bold resume-accent-text">02</span>
+                    <span className="text-xs resume-font-mono font-bold resume-accent-text">{isBackend ? '01' : '02'}</span>
                     <h3 className="text-[16px] font-extrabold text-slate-900">오늘의 뚝딱 (Dduktak)</h3>
                     <span className="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
                       2026.10 ~ 2026.11 · 1인 개발
@@ -582,14 +593,35 @@ export default function ResumePage({ roleKey }: { roleKey: PortfolioRoleKey }) {
           </h2>
 
           <article className="border border-slate-200/90 rounded-xl p-4 bg-white avoid-break">
-            <div className="flex flex-wrap items-center gap-2 pb-2 mb-2.5 border-b border-slate-100">
-              <h3 className="text-[15px] font-extrabold text-slate-900">JobPilot</h3>
-              <span className="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
-                1인 개발
-              </span>
-              <span className="text-[12px] text-slate-500 font-medium">
-                지원 반복 작업 자동화 데스크톱 앱
-              </span>
+            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2 pb-2 mb-2.5 border-b border-slate-100">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-[15px] font-extrabold text-slate-900">JobPilot</h3>
+                <span className="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
+                  1인 개발
+                </span>
+                <span className="text-[12px] text-slate-500 font-medium">
+                  지원 반복 작업 자동화 데스크톱 앱
+                </span>
+              </div>
+
+              <div className="flex items-center gap-1.5 text-[11px] resume-font-mono shrink-0">
+                <a
+                  href="https://github.com/vivi372/JobPilot/releases"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 resume-accent-soft-bg resume-accent-text border resume-accent-border px-2 py-0.5 rounded font-semibold hover:opacity-80"
+                >
+                  Releases ↗
+                </a>
+                <a
+                  href="https://github.com/vivi372/JobPilot"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 bg-slate-100 text-slate-700 border border-slate-200 px-2 py-0.5 rounded font-semibold hover:bg-slate-200/70"
+                >
+                  GitHub ↗
+                </a>
+              </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-1.5 mb-2.5">
@@ -606,10 +638,10 @@ export default function ResumePage({ roleKey }: { roleKey: PortfolioRoleKey }) {
 
             <ul className="space-y-1.5 text-[12.5px] text-slate-700 leading-relaxed list-disc list-outside ml-4">
               <li>
-                Tauri와 Rust 기반 비동기 파이프라인으로 3사 채용 공고를 수집하고, RRF 랭킹 알고리즘을 구현해 공고 우선순위를 로컬 SQLite에 캐싱함.
+                <strong className="text-slate-900">비동기 수집 파이프라인 및 RRF 랭킹:</strong> Tauri와 Rust 기반 비동기 파이프라인으로 3사 채용 공고를 수집하고, RRF 랭킹 알고리즘을 구현해 공고 우선순위를 로컬 SQLite에 캐싱함.
               </li>
               <li>
-                로컬 HTTP 브리지와 유저스크립트로 브라우저 지원 폼의 이력서 자동 선택을 보조하고 실제 물리 클릭 시에만 지원 이력을 동기화함.
+                <strong className="text-slate-900">로컬 HTTP 브리지 및 지원 이력 동기화:</strong> 로컬 HTTP 브리지와 유저스크립트로 브라우저 지원 폼의 이력서 자동 선택을 보조하고 실제 물리 클릭 시에만 지원 이력을 동기화함.
               </li>
             </ul>
           </article>

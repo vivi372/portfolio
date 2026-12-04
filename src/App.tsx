@@ -119,17 +119,17 @@ const IDEAMORY_PILLARS = [
   },
 ];
 
-type RouteKey = 'k7x' | 'm4p' | 'r7k' | 'r4m';
+type RouteKey = 'k7x' | 'm4p' | 'v8n' | 'r7k' | 'r4m' | 'r8n';
 
 interface RoleProfile {
   label: string;
   brandSuffix: string;
-  resumeRoute: 'r7k' | 'r4m';
+  resumeRoute: 'r7k' | 'r4m' | 'r8n';
   pageTitle: string;
   heroTitlePrefix: string;
   heroHighlight: string;
   heroTitleSuffix: string;
-  heroDescription: 'builder' | 'fullstack';
+  heroDescription: 'builder' | 'fullstack' | 'backend';
   contactDescription: string;
 }
 
@@ -158,11 +158,23 @@ const ROLE_PROFILES: Record<PortfolioRoleKey, RoleProfile> = {
     contactDescription:
       '웹 프론트엔드, 백엔드 API 설계, 풀스택 개발 포지션 제안 등 편하게 연락해 주세요.',
   },
+  v8n: {
+    label: '백엔드 개발자',
+    brandSuffix: '.backend()',
+    resumeRoute: 'r8n',
+    pageTitle: '박근태.backend() | 백엔드 개발자',
+    heroTitlePrefix: '안정적인 서버와 ',
+    heroHighlight: '확장 가능한 데이터 파이프라인',
+    heroTitleSuffix: '을 설계합니다.',
+    heroDescription: 'backend',
+    contactDescription:
+      'Spring Boot·NestJS 기반 백엔드 API 설계, DB·쿼리 최적화, 서버 아키텍처 및 백엔드 개발 포지션 제안 등 편하게 연락해 주세요.',
+  },
 };
 
 function resolveRouteKey(): RouteKey | null {
   if (typeof window === 'undefined') return null;
-  const validRoutes: RouteKey[] = ['k7x', 'm4p', 'r7k', 'r4m'];
+  const validRoutes: RouteKey[] = ['k7x', 'm4p', 'v8n', 'r7k', 'r4m', 'r8n'];
   const isRouteKey = (val: string | undefined | null): val is RouteKey =>
     !!val && validRoutes.includes(val as RouteKey);
 
@@ -180,7 +192,7 @@ function resolveRouteKey(): RouteKey | null {
 
 function buildSiblingHref(targetRoute: string): string {
   if (typeof window === 'undefined') return `/${targetRoute}`;
-  const cleanPath = window.location.pathname.replace(/\/?(k7x|m4p|r7k|r4m)\/?$/i, '').replace(/\/$/, '');
+  const cleanPath = window.location.pathname.replace(/\/?(k7x|m4p|v8n|r7k|r4m|r8n)\/?$/i, '').replace(/\/$/, '');
   return `${cleanPath}/${targetRoute}`;
 }
 
@@ -216,10 +228,15 @@ export default function App() {
     return <ResumePage roleKey="m4p" />;
   }
 
+  if (routeKey === 'r8n') {
+    return <ResumePage roleKey="v8n" />;
+  }
+
   return <PortfolioPage role={ROLE_PROFILES[routeKey]} />;
 }
 
 function PortfolioPage({ role }: { role: RoleProfile }) {
+  const isBackend = role.heroDescription === 'backend';
   const resumeHref = buildSiblingHref(role.resumeRoute);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeNav, setActiveNav] = useState('');
@@ -470,6 +487,12 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
                 <p className="text-base sm:text-lg text-ink-muted leading-relaxed break-keep">
                   냉장고 속 식재료를 관리하는 <strong className="text-ink-primary font-semibold">오늘의 뚝딱</strong>과, 떠오른 생각을 0.1초 만에 남기는{' '}
                   <strong className="text-ink-primary font-semibold">Ideamory</strong>를 기획부터 배포까지 1인 빌더로 완성했습니다. 설명 대신 아래 시뮬레이터에서 바로 체험해 보실 수 있습니다.
+                </p>
+              ) : role.heroDescription === 'backend' ? (
+                <p className="text-base sm:text-lg text-ink-muted leading-relaxed break-keep">
+                  Spring Boot 3 기반 <strong className="text-ink-primary font-semibold">오늘의 뚝딱</strong>과 NestJS·pgvector 기반{' '}
+                  <strong className="text-ink-primary font-semibold">Ideamory</strong>의 계층 분리 아키텍처, 저사양 메모리 튜닝, 전 구간{' '}
+                  <code className="font-mono text-ink-primary bg-canvas-subtle px-1 py-0.5 rounded text-sm">X-Trace-Id</code> 로깅을 직접 설계하고 운영했습니다.
                 </p>
               ) : (
                 <p className="text-base sm:text-lg text-ink-muted leading-relaxed break-keep">
@@ -810,7 +833,9 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
                 {/* Left: Uniform Padded Neutral Frame wrapping Dduktak Simulator */}
                 <div
                   id="dduktak-sim"
-                  className="lg:col-span-6 p-5 sm:p-8 border-b lg:border-b-0 lg:border-r border-line bg-canvas-subtle flex flex-col justify-between"
+                  className={`lg:col-span-6 p-5 sm:p-8 border-b lg:border-b-0 bg-canvas-subtle flex flex-col justify-between ${
+                    isBackend ? 'lg:order-2 lg:border-l border-line' : 'lg:border-r border-line'
+                  }`}
                 >
                   <div>
                     <div className="flex items-center justify-between mb-4 px-1">
@@ -833,7 +858,7 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
                 </div>
 
                 {/* Right: 3-Tab Technical Showcase */}
-                <div className="lg:col-span-6 p-6 sm:p-8 bg-white flex flex-col justify-between">
+                <div className={`lg:col-span-6 p-6 sm:p-8 bg-white flex flex-col justify-between ${isBackend ? 'lg:order-1' : ''}`}>
                   <div className="space-y-4">
                     <div className="font-mono text-xs text-ink-subtle tracking-wider">
                       핵심 설계 포인트 (항목을 눌러 확인)
@@ -978,7 +1003,9 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
                 {/* Left: Uniform Padded Neutral Frame wrapping Ideamory Simulator */}
                 <div
                   id="ideamory-sim"
-                  className="lg:col-span-6 p-5 sm:p-8 border-b lg:border-b-0 lg:border-r border-line bg-canvas-subtle flex flex-col justify-between"
+                  className={`lg:col-span-6 p-5 sm:p-8 border-b lg:border-b-0 bg-canvas-subtle flex flex-col justify-between ${
+                    isBackend ? 'lg:order-2 lg:border-l border-line' : 'lg:border-r border-line'
+                  }`}
                 >
                   <div>
                     <div className="flex items-center justify-between mb-4 px-1">
@@ -1001,7 +1028,7 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
                 </div>
 
                 {/* Right: 4-Tab Technical Showcase */}
-                <div className="lg:col-span-6 p-6 sm:p-8 bg-white flex flex-col justify-between">
+                <div className={`lg:col-span-6 p-6 sm:p-8 bg-white flex flex-col justify-between ${isBackend ? 'lg:order-1' : ''}`}>
                   <div className="space-y-4">
                     <div className="font-mono text-xs text-ink-subtle tracking-wider">
                       핵심 설계 포인트 (항목을 눌러 확인)
@@ -1079,7 +1106,7 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
 
             <article className="saas-card saas-card-hover rounded-3xl p-6 sm:p-8 bg-white">
               <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4 pb-5 mb-5 border-b border-line">
-                <div className="space-y-2">
+                <div className="space-y-2.5">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-mono text-xs font-bold px-2.5 py-1 rounded-md bg-canvas-subtle text-ink-primary border border-line">
                       데스크톱 앱
@@ -1094,17 +1121,38 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
                       | 지원 반복 작업 자동화 데스크톱 앱
                     </span>
                   </h4>
+                  <div className="flex flex-wrap gap-1.5 pt-0.5">
+                    {['Tauri', 'Rust', 'TypeScript', 'React', 'Vite', 'Zustand', 'SQLite', 'Axum'].map((tech) => (
+                      <span
+                        key={tech}
+                        className="font-mono text-xs px-2.5 py-1 rounded-md bg-[#F4F4F5] text-[#3F3F46] border border-line"
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-1.5 lg:max-w-md lg:justify-end">
-                  {['Tauri', 'Rust', 'TypeScript', 'React', 'Vite', 'Zustand', 'SQLite', 'Axum'].map((tech) => (
-                    <span
-                      key={tech}
-                      className="font-mono text-xs px-2.5 py-1 rounded-md bg-[#F4F4F5] text-[#3F3F46] border border-line"
-                    >
-                      {tech}
-                    </span>
-                  ))}
+                <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                  <a
+                    href="https://github.com/vivi372/JobPilot/releases"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-brand-blue hover:bg-brand-blueHover transition-colors"
+                  >
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v12m0 0-4-4m4 4 4-4M4 20h16" />
+                    </svg>
+                    <span>설치 파일 (Releases)</span>
+                  </a>
+                  <a
+                    href="https://github.com/vivi372/JobPilot"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-ink-primary bg-white border border-line hover:border-brand-blue hover:text-brand-blue transition-colors"
+                  >
+                    <span>GitHub 코드 보기 -&gt;</span>
+                  </a>
                 </div>
               </div>
 
@@ -1113,13 +1161,13 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
                   <li className="flex items-start gap-2.5">
                     <span className="font-mono text-brand-blue mt-0.5">•</span>
                     <span className="break-keep">
-                      플랫폼별 공고 수집과 지원 계층을 분리해 차단 위험을 줄이고, 여러 검색어 순위를 RRF 알고리즘으로 계산해 유의미한 공고를 먼저 노출했습니다.
+                      <strong className="text-ink-primary font-semibold">플랫폼 계층 분리 및 RRF 랭킹:</strong> 플랫폼별 공고 수집과 지원 계층을 분리해 차단 위험을 줄이고, 여러 검색어 순위를 RRF 알고리즘으로 계산해 유의미한 공고를 먼저 노출했습니다.
                     </span>
                   </li>
                   <li className="flex items-start gap-2.5">
                     <span className="font-mono text-brand-blue mt-0.5">•</span>
                     <span className="break-keep">
-                      로컬 HTTP 서버와 유저스크립트를 연동해 공고 열람 시 적합한 이력서를 자동 선택하도록 보조하고, 실제 화면 클릭 시에만 지원 상태를 저장하도록 설계했습니다.
+                      <strong className="text-ink-primary font-semibold">로컬 HTTP 브리지 및 실클릭 상태 동기화:</strong> 로컬 HTTP 서버와 유저스크립트를 연동해 공고 열람 시 적합한 이력서를 자동 선택하도록 보조하고, 실제 화면 클릭 시에만 지원 상태를 저장하도록 설계했습니다.
                     </span>
                   </li>
                 </ul>
@@ -1359,7 +1407,7 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div className="saas-card saas-card-hover rounded-2xl p-6">
+            <div className={`saas-card saas-card-hover rounded-2xl p-6 ${isBackend ? 'md:order-4' : 'md:order-1'}`}>
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-base font-bold text-ink-primary">프론트엔드 &amp; 모바일</h3>
                 <span className="font-mono text-xs text-ink-subtle">즉시 반응 UI &amp; 하이브리드 앱</span>
@@ -1400,7 +1448,7 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
               </div>
             </div>
 
-            <div className="saas-card saas-card-hover rounded-2xl p-6">
+            <div className={`saas-card saas-card-hover rounded-2xl p-6 ${isBackend ? 'md:order-1' : 'md:order-2'}`}>
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-base font-bold text-ink-primary">백엔드 &amp; 아키텍처</h3>
                 <span className="font-mono text-xs text-ink-subtle">계층 분리 &amp; 저사양 튜닝</span>
@@ -1437,7 +1485,7 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
               </div>
             </div>
 
-            <div className="saas-card saas-card-hover rounded-2xl p-6">
+            <div className={`saas-card saas-card-hover rounded-2xl p-6 ${isBackend ? 'md:order-2' : 'md:order-3'}`}>
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-base font-bold text-ink-primary">데이터 &amp; AI</h3>
                 <span className="font-mono text-xs text-ink-subtle">하이브리드 RAG &amp; 멀티모달</span>
@@ -1473,7 +1521,7 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
               </div>
             </div>
 
-            <div className="saas-card saas-card-hover rounded-2xl p-6">
+            <div className={`saas-card saas-card-hover rounded-2xl p-6 ${isBackend ? 'md:order-3' : 'md:order-4'}`}>
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-base font-bold text-ink-primary">관측성 &amp; 배포</h3>
                 <span className="font-mono text-xs text-ink-subtle">전 구간 로깅 &amp; 자동 배포</span>
