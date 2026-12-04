@@ -13,61 +13,61 @@ type TerminalTab = 'trace' | 'sql';
 const TERMINAL_LOGS: TerminalLog[] = [
   {
     text: '11:12:53 [LogTrace] [46fb28ea] [MemoService.aiSearchMemos] [ENTRY] args: [{"guestToken":"[MASKED]"},{"query":"내가 기록한 개발 메모 정리해줘"}]',
-    cls: 'text-zinc-200',
+    cls: 'text-zinc-800',
   },
   {
     text: '11:12:53 [LogTrace] [46fb28ea] [RagService.searchAndBrief] [ENTRY] args: [{"guestToken":"[MASKED]"},{"query":"내가 기록한 개발 메모 정리해줘"}]',
-    cls: 'text-sky-300',
+    cls: 'text-blue-700',
   },
   {
     text: '11:12:53 [LogTrace] [46fb28ea] [AiService.generateTextWithInstruction] [EXIT] elapsed: 499.61ms result: ["개발 메모", "개발 기록", "메모 정리"]',
-    cls: 'text-amber-300',
+    cls: 'text-amber-700',
   },
   {
     text: '11:12:54 [LogTrace] [46fb28ea] [AiService.batchEmbedContents] [EXIT] elapsed: 405.37ms result: ["[vector(768)]","[vector(768)]","[vector(768)]"]',
-    cls: 'text-indigo-300',
+    cls: 'text-indigo-700',
   },
   {
     text: '11:12:54 [Drizzle] [46fb28ea] [Drizzle:Query] SQL: SELECT ... FTS + ILIKE + (1 - (m.embedding <=> $4::vector)) | PARAMS: ["개발 메모",...,"[MASKED]",0.45,30]',
-    cls: 'text-zinc-300',
+    cls: 'text-zinc-600',
   },
   {
     text: '11:12:54 [Drizzle] [46fb28ea] [Drizzle:Query] SQL: SELECT ... WHERE m.deleted_at IS NULL AND m.guest_token = $12 | PARAMS: ["개발 기록",...,"[MASKED]",0.45,30]',
-    cls: 'text-zinc-300',
+    cls: 'text-zinc-600',
   },
   {
     text: '11:12:54 [Drizzle] [46fb28ea] [Drizzle:Query] SQL: SELECT ... WHERE m.deleted_at IS NULL AND m.guest_token = $12 | PARAMS: ["메모 정리",...,"[MASKED]",0.45,30]',
-    cls: 'text-zinc-300',
+    cls: 'text-zinc-600',
   },
   {
     text: '11:12:57 [LogTrace] [46fb28ea] [AiService.generateTextWithInstruction] [EXIT] elapsed: 2966.48ms result: "**Next.js 15 기반의 UI 고도화와 백엔드 RAG 연동..."',
-    cls: 'text-emerald-300',
+    cls: 'text-emerald-700',
   },
   {
     text: '11:12:57 [LogTrace] [46fb28ea] [RagService.searchAndBrief] [EXIT] elapsed: 4438.56ms sources: 5건',
-    cls: 'text-emerald-300',
+    cls: 'text-emerald-700',
   },
   {
     text: '11:12:57 [HTTP] [46fb28ea] POST /api/v1/memos/ai-search 200 - 4441.77ms',
-    cls: 'text-emerald-300 font-semibold',
+    cls: 'text-emerald-700 font-semibold',
   },
 ];
 
 const DRIZZLE_SQL_LINES: TerminalLog[] = [
-  { text: '-- [Drizzle] [46fb28ea] [Drizzle:Query] (서브쿼리 3건 병렬 조회 중 1건)', cls: 'text-zinc-400' },
-  { text: 'SELECT m.id, m.content, c.name AS "categoryName",', cls: 'text-sky-300' },
-  { text: '  LEAST(1.0, GREATEST(', cls: 'text-zinc-200' },
-  { text: "    COALESCE(ts_rank_cd(to_tsvector('simple', m.content), plainto_tsquery('simple', $1)), 0.0),", cls: 'text-indigo-300' },
-  { text: "    CASE WHEN m.content ILIKE $2 ESCAPE '!' THEN 0.5", cls: 'text-indigo-300' },
-  { text: "         WHEN c.name ILIKE $3 ESCAPE '!' THEN 0.45 ELSE 0.0 END", cls: 'text-indigo-300' },
-  { text: '  ))::float8 AS "ftsScore",', cls: 'text-zinc-200' },
-  { text: '  GREATEST(0.0, LEAST(1.0, (1 - (m.embedding <=> $4::vector))))::float8 AS "vectorScore"', cls: 'text-emerald-300' },
-  { text: 'FROM public.memos m', cls: 'text-sky-300' },
-  { text: 'INNER JOIN public.categories c ON c.id = m.category_id', cls: 'text-sky-300' },
-  { text: 'LEFT JOIN public.ogp_caches ogp ON ogp.id = m.ogp_id AND ogp.expires_at > NOW()', cls: 'text-sky-300' },
-  { text: 'WHERE m.deleted_at IS NULL AND m.guest_token = $12', cls: 'text-amber-300' },
-  { text: 'ORDER BY "tierRank" DESC, "finalScore" DESC, m.created_at DESC LIMIT $18', cls: 'text-sky-300' },
-  { text: '-- PARAMS: ["개발 메모", "%개발 메모%", "%개발 메모%", "[-0.02246, ...]", "[MASKED]", 0.45, 30]', cls: 'text-zinc-400' },
+  { text: '-- [Drizzle] [46fb28ea] [Drizzle:Query] (서브쿼리 3건 병렬 조회 중 1건)', cls: 'text-zinc-500' },
+  { text: 'SELECT m.id, m.content, c.name AS "categoryName",', cls: 'text-blue-700' },
+  { text: '  LEAST(1.0, GREATEST(', cls: 'text-zinc-800' },
+  { text: "    COALESCE(ts_rank_cd(to_tsvector('simple', m.content), plainto_tsquery('simple', $1)), 0.0),", cls: 'text-indigo-700' },
+  { text: "    CASE WHEN m.content ILIKE $2 ESCAPE '!' THEN 0.5", cls: 'text-indigo-700' },
+  { text: "         WHEN c.name ILIKE $3 ESCAPE '!' THEN 0.45 ELSE 0.0 END", cls: 'text-indigo-700' },
+  { text: '  ))::float8 AS "ftsScore",', cls: 'text-zinc-800' },
+  { text: '  GREATEST(0.0, LEAST(1.0, (1 - (m.embedding <=> $4::vector))))::float8 AS "vectorScore"', cls: 'text-emerald-700' },
+  { text: 'FROM public.memos m', cls: 'text-blue-700' },
+  { text: 'INNER JOIN public.categories c ON c.id = m.category_id', cls: 'text-blue-700' },
+  { text: 'LEFT JOIN public.ogp_caches ogp ON ogp.id = m.ogp_id AND ogp.expires_at > NOW()', cls: 'text-blue-700' },
+  { text: 'WHERE m.deleted_at IS NULL AND m.guest_token = $12', cls: 'text-amber-700' },
+  { text: 'ORDER BY "tierRank" DESC, "finalScore" DESC, m.created_at DESC LIMIT $18', cls: 'text-blue-700' },
+  { text: '-- PARAMS: ["개발 메모", "%개발 메모%", "%개발 메모%", "[-0.02246, ...]", "[MASKED]", 0.45, 30]', cls: 'text-zinc-500' },
 ];
 
 const DDUKTAK_PILLARS = [
@@ -503,20 +503,20 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
               </div>
             </div>
 
-            {/* Right Column: Restrained Frame wrapping Dark Code/Telemetry Console */}
+            {/* Right Column: Restrained Frame wrapping Light Code/Telemetry Console */}
             <div className="lg:col-span-6">
               <div className="p-2.5 sm:p-3 rounded-2xl bg-canvas-subtle border border-line">
-                <div className="rounded-xl overflow-hidden bg-[#111113] border border-zinc-800">
-                  <div className="flex items-center justify-between px-4 py-3 bg-[#18181B] border-b border-zinc-800">
+                <div className="rounded-xl overflow-hidden bg-white border border-line">
+                  <div className="flex items-center justify-between px-4 py-3 bg-canvas-subtle border-b border-line">
                     <div className="flex items-center gap-2">
-                      <span className="w-2.5 h-2.5 rounded-full bg-zinc-600" />
-                      <span className="w-2.5 h-2.5 rounded-full bg-zinc-600" />
-                      <span className="w-2.5 h-2.5 rounded-full bg-zinc-600" />
-                      <span className="ml-2 font-mono text-xs text-zinc-400">engine-telemetry.stream</span>
+                      <span className="w-2.5 h-2.5 rounded-full bg-zinc-300" />
+                      <span className="w-2.5 h-2.5 rounded-full bg-zinc-300" />
+                      <span className="w-2.5 h-2.5 rounded-full bg-zinc-300" />
+                      <span className="ml-2 font-mono text-xs text-ink-muted">engine-telemetry.stream</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-zinc-800 border border-zinc-700 font-mono text-xs text-zinc-200">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-white border border-line font-mono text-xs text-ink-body">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
                         실시간 로그
                       </span>
                       <button
@@ -526,7 +526,7 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
                           showToast('실시간 엔진 로그 애니메이션을 다시 재생합니다.');
                         }}
                         title="로그 다시 재생"
-                        className="p-1.5 rounded-md text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"
+                        className="p-1.5 rounded-md text-ink-muted hover:text-ink-primary hover:bg-white transition-colors"
                       >
                         <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -535,14 +535,14 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-1 px-3 py-1.5 bg-[#141417] border-b border-zinc-800 font-mono text-xs overflow-x-auto">
+                  <div className="flex items-center gap-1 px-3 py-1.5 bg-canvas-page border-b border-line font-mono text-xs overflow-x-auto">
                     <button
                       type="button"
                       onClick={() => setTerminalTab('trace')}
                       className={`px-2.5 py-1 rounded-md transition-colors ${
                         terminalTab === 'trace'
-                          ? 'bg-zinc-800 text-white border border-zinc-700'
-                          : 'text-zinc-400 hover:text-zinc-200'
+                          ? 'bg-white text-ink-primary border border-line font-medium'
+                          : 'text-ink-muted hover:text-ink-primary'
                       }`}
                     >
                       sentry-trace.log
@@ -552,8 +552,8 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
                       onClick={() => setTerminalTab('sql')}
                       className={`px-2.5 py-1 rounded-md transition-colors ${
                         terminalTab === 'sql'
-                          ? 'bg-zinc-800 text-white border border-zinc-700'
-                          : 'text-zinc-400 hover:text-zinc-200'
+                          ? 'bg-white text-ink-primary border border-line font-medium'
+                          : 'text-ink-muted hover:text-ink-primary'
                       }`}
                     >
                       drizzle-pgvector.sql
@@ -562,7 +562,7 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
 
                   <div
                     ref={terminalRef}
-                    className="p-4 sm:p-5 font-mono text-xs sm:text-[13px] leading-relaxed h-[320px] sm:h-[340px] overflow-y-auto space-y-2 bg-[#09090B]"
+                    className="p-4 sm:p-5 font-mono text-xs sm:text-[13px] leading-relaxed h-[320px] sm:h-[340px] overflow-y-auto space-y-2 bg-white"
                   >
                     {(terminalTab === 'trace' ? visibleLogs : DRIZZLE_SQL_LINES).map((log, index) => (
                       <div key={`${terminalTab}-${index}`} className={`${log.cls} break-all`}>
@@ -571,18 +571,18 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
                     ))}
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-[#18181B] border-t border-zinc-800 font-sans text-xs text-zinc-400">
+                  <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-canvas-subtle border-t border-line font-sans text-xs text-ink-muted">
                     <div className="flex items-center gap-3">
-                      <span className="text-emerald-400 font-medium">
+                      <span className="text-emerald-700 font-medium">
                         ● <span className="font-mono">X-Trace-Id</span> 추적 활성
                       </span>
                       <span>
-                        토큰 마스킹: <strong className="text-zinc-200">적용됨</strong>
+                        토큰 마스킹: <strong className="text-ink-primary">적용됨</strong>
                       </span>
                     </div>
                     <div>
                       <span>
-                        <span className="font-mono">Sentry MCP</span>: <strong className="text-zinc-200">연동됨</strong>
+                        <span className="font-mono">Sentry MCP</span>: <strong className="text-ink-primary">연동됨</strong>
                       </span>
                     </div>
                   </div>
