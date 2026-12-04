@@ -332,6 +332,7 @@ export default function ResumePage({ roleKey }: { roleKey: PortfolioRoleKey }) {
                 <span className="resume-font-mono text-[11px] bg-slate-100 text-slate-800 px-2 py-0.5 rounded font-medium">MyBatis</span>
                 <span className="resume-font-mono text-[11px] bg-slate-100 text-slate-800 px-2 py-0.5 rounded font-medium">Drizzle ORM</span>
                 <span className="resume-font-mono text-[11px] bg-slate-100 text-slate-800 px-2 py-0.5 rounded font-medium">Node.js</span>
+                <span className="resume-font-mono text-[11px] bg-slate-100 text-slate-800 px-2 py-0.5 rounded font-medium">Rust</span>
               </div>
             </div>
 
@@ -360,6 +361,7 @@ export default function ResumePage({ roleKey }: { roleKey: PortfolioRoleKey }) {
                 <span className="resume-font-mono text-[11px] bg-slate-100 text-slate-800 px-2 py-0.5 rounded font-medium">Tailwind CSS</span>
                 <span className="resume-font-mono text-[11px] bg-slate-100 text-slate-800 px-2 py-0.5 rounded font-medium">JSP</span>
                 <span className="resume-font-mono text-[11px] bg-slate-100 text-slate-800 px-2 py-0.5 rounded font-medium">Capacitor</span>
+                <span className="resume-font-mono text-[11px] bg-slate-100 text-slate-800 px-2 py-0.5 rounded font-medium">Tauri</span>
               </div>
             </div>
 
@@ -570,6 +572,47 @@ export default function ResumePage({ roleKey }: { roleKey: PortfolioRoleKey }) {
               </ul>
             </article>
           </div>
+        </section>
+
+        {/* ==================== 6. SUB PROJECTS ==================== */}
+        <section className="mt-6 avoid-break">
+          <h2 className="resume-section-title">
+            <span className="resume-section-bar" />
+            서브 프로젝트 <span className="text-slate-400 font-semibold text-xs ml-0.5">Sub Projects</span>
+          </h2>
+
+          <article className="border border-slate-200/90 rounded-xl p-4 bg-white avoid-break">
+            <div className="flex flex-wrap items-center gap-2 pb-2 mb-2.5 border-b border-slate-100">
+              <h3 className="text-[15px] font-extrabold text-slate-900">JobPilot</h3>
+              <span className="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
+                1인 개발
+              </span>
+              <span className="text-[12px] text-slate-500 font-medium">
+                지원 반복 작업 자동화 데스크톱 앱
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5 mb-2.5">
+              <span className="text-[10.5px] font-bold text-slate-400 uppercase mr-1">Stack</span>
+              {['Tauri', 'Rust', 'TypeScript', 'React', 'Vite', 'Zustand', 'SQLite', 'Axum'].map((stack) => (
+                <span
+                  key={stack}
+                  className="text-[10.5px] resume-font-mono bg-slate-50 border border-slate-200/80 text-slate-700 px-1.5 py-0.5 rounded"
+                >
+                  {stack}
+                </span>
+              ))}
+            </div>
+
+            <ul className="space-y-1.5 text-[12.5px] text-slate-700 leading-relaxed list-disc list-outside ml-4">
+              <li>
+                Tauri와 Rust 기반 비동기 파이프라인으로 3사 채용 공고를 수집하고, RRF 랭킹 알고리즘을 구현해 공고 우선순위를 로컬 SQLite에 캐싱함.
+              </li>
+              <li>
+                로컬 HTTP 브리지와 유저스크립트로 브라우저 지원 폼의 이력서 자동 선택을 보조하고 실제 물리 클릭 시에만 지원 이력을 동기화함.
+              </li>
+            </ul>
+          </article>
         </section>
       </main>
     </div>

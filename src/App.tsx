@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import ResumePage, { type PortfolioRoleKey } from './components/ResumePage';
 import DduktakLiveSimulator from './components/simulators/DduktakLiveSimulator';
 import IdeamoryLiveSimulator from './components/simulators/IdeamoryLiveSimulator';
+import jobpilotPreviewImg from './assets/jobpilot-preview.jpg';
 
 interface TerminalLog {
   text: string;
@@ -226,7 +227,7 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
   const [terminalTab, setTerminalTab] = useState<TerminalTab>('trace');
   const [dduktakPillar, setDduktakPillar] = useState(0);
   const [ideamoryPillar, setIdeamoryPillar] = useState(0);
-  const [activeModal, setActiveModal] = useState<'contact' | null>(null);
+  const [activeModal, setActiveModal] = useState<'contact' | 'jobpilot-preview' | null>(null);
   const [toast, setToast] = useState<{ visible: boolean; message: string }>({
     visible: false,
     message: '',
@@ -1062,6 +1063,92 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
               </div>
             </article>
           </div>
+
+          {/* =============================================================== */}
+          {/* OTHER WORKS                                                     */}
+          {/* =============================================================== */}
+          <div className="mt-16 pt-12 border-t border-line">
+            <div className="mb-6">
+              <p className="font-mono text-xs uppercase tracking-widest text-ink-subtle mb-1.5">
+                Other Works
+              </p>
+              <h3 className="text-xl sm:text-2xl font-extrabold text-ink-primary tracking-tight">
+                기타 프로젝트
+              </h3>
+            </div>
+
+            <article className="saas-card saas-card-hover rounded-3xl p-6 sm:p-8 bg-white">
+              <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4 pb-5 mb-5 border-b border-line">
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono text-xs font-bold px-2.5 py-1 rounded-md bg-canvas-subtle text-ink-primary border border-line">
+                      데스크톱 앱
+                    </span>
+                    <span className="font-mono text-xs px-2.5 py-1 rounded-md bg-canvas-subtle text-ink-body border border-line">
+                      1인 개발
+                    </span>
+                  </div>
+                  <h4 className="text-xl sm:text-2xl font-extrabold text-ink-primary tracking-tight leading-snug">
+                    JobPilot{' '}
+                    <span className="text-sm sm:text-base font-medium text-ink-subtle">
+                      | 지원 반복 작업 자동화 데스크톱 앱
+                    </span>
+                  </h4>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5 lg:max-w-md lg:justify-end">
+                  {['Tauri', 'Rust', 'TypeScript', 'React', 'Vite', 'Zustand', 'SQLite', 'Axum'].map((tech) => (
+                    <span
+                      key={tech}
+                      className="font-mono text-xs px-2.5 py-1 rounded-md bg-[#F4F4F5] text-[#3F3F46] border border-line"
+                    >
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                <ul className="lg:col-span-7 space-y-3 text-sm sm:text-[15px] text-ink-muted leading-relaxed">
+                  <li className="flex items-start gap-2.5">
+                    <span className="font-mono text-brand-blue mt-0.5">•</span>
+                    <span className="break-keep">
+                      플랫폼별 공고 수집과 지원 계층을 분리해 차단 위험을 줄이고, 여러 검색어 순위를 RRF 알고리즘으로 계산해 유의미한 공고를 먼저 노출했습니다.
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <span className="font-mono text-brand-blue mt-0.5">•</span>
+                    <span className="break-keep">
+                      로컬 HTTP 서버와 유저스크립트를 연동해 공고 열람 시 적합한 이력서를 자동 선택하도록 보조하고, 실제 화면 클릭 시에만 지원 상태를 저장하도록 설계했습니다.
+                    </span>
+                  </li>
+                </ul>
+
+                <div className="lg:col-span-5">
+                  <button
+                    type="button"
+                    onClick={() => setActiveModal('jobpilot-preview')}
+                    className="group relative w-full overflow-hidden rounded-2xl border border-line bg-canvas-subtle text-left transition-colors hover:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/30"
+                  >
+                    <img
+                      src={jobpilotPreviewImg}
+                      alt="JobPilot 데스크톱 앱 실행 화면 미리보기"
+                      className="w-full h-auto object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                      loading="lazy"
+                    />
+                    <div className="flex items-center justify-between px-3.5 py-2 bg-white border-t border-line">
+                      <span className="font-mono text-[11px] text-ink-subtle">
+                        JobPilot Desktop App Preview
+                      </span>
+                      <span className="font-mono text-[11px] font-semibold text-brand-blue">
+                        크게 보기 ↗
+                      </span>
+                    </div>
+                  </button>
+                </div>
+              </div>
+            </article>
+          </div>
         </section>
 
         {/* ===================================================================== */}
@@ -1306,6 +1393,10 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
                   <img src="https://cdn.simpleicons.org/capacitor/3F3F46" alt="" className="w-3.5 h-3.5" loading="lazy" />
                   Capacitor
                 </span>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F4F4F5] border border-line font-mono text-xs text-[#3F3F46]">
+                  <img src="https://cdn.simpleicons.org/tauri/3F3F46" alt="" className="w-3.5 h-3.5" loading="lazy" />
+                  Tauri
+                </span>
               </div>
             </div>
 
@@ -1338,6 +1429,10 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
                 <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F4F4F5] border border-line font-mono text-xs text-[#3F3F46]">
                   <img src="https://cdn.simpleicons.org/nodedotjs/3F3F46" alt="" className="w-3.5 h-3.5" loading="lazy" />
                   Node.js
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F4F4F5] border border-line font-mono text-xs text-[#3F3F46]">
+                  <img src="https://cdn.simpleicons.org/rust/3F3F46" alt="" className="w-3.5 h-3.5" loading="lazy" />
+                  Rust
                 </span>
               </div>
             </div>
@@ -1531,6 +1626,46 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
                 </div>
                 <span className="text-ink-subtle text-sm">↗</span>
               </a>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {activeModal === 'jobpilot-preview' && (
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setActiveModal(null);
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-zinc-950/70 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label="JobPilot 앱 미리보기"
+        >
+          <div className="saas-card w-full max-w-5xl rounded-2xl overflow-hidden bg-white shadow-2xl">
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-line bg-canvas-subtle">
+              <div>
+                <h3 className="text-sm sm:text-base font-bold text-ink-primary">
+                  JobPilot — 지원 반복 작업 자동화 데스크톱 앱
+                </h3>
+                <p className="font-mono text-[11px] text-ink-subtle">
+                  Tauri · Rust · React · TypeScript · SQLite · Axum
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveModal(null)}
+                className="p-1.5 rounded-lg text-ink-subtle hover:text-ink-primary hover:bg-white transition-colors"
+                aria-label="미리보기 닫기"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="bg-zinc-950 p-2 sm:p-3">
+              <img
+                src={jobpilotPreviewImg}
+                alt="JobPilot 데스크톱 앱 실행 화면 전체 보기"
+                className="w-full h-auto max-h-[80vh] object-contain rounded-lg mx-auto"
+              />
             </div>
           </div>
         </div>
