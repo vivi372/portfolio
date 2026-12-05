@@ -302,22 +302,22 @@ export default function ResumePage({ roleKey }: { roleKey: PortfolioRoleKey }) {
               {variant.summaryLead}
             </p>
             <ul className="flex flex-col gap-1.5 text-[12.5px] text-slate-700 leading-relaxed">
-              <li className={`flex items-start gap-2 ${isBackend ? 'order-3' : 'order-1'}`}>
+              <li className={`flex items-start gap-2 ${isBackend ? 'order-2' : 'order-1'}`}>
                 <span className="resume-accent-text font-bold mt-[1px]">▪</span>
                 <span>
-                  <strong className="text-slate-900">AI 협업 통제 및 월권 방지:</strong> 에이전트가 캐시를 과신하거나 기획 개발 검증의 경계를 넘어 월권하지 않도록, Gemini Notebook에 단일 명세를 고정하고 구현 에이전트와 테스터 에이전트를 분리해 운영합니다.
+                  <strong className="text-slate-900">비용 효율적인 실사용 아키텍처:</strong> 매일 직접 사용하기 위한 서비스 관점에서 고비용 생성형 AI 호출을 최소화하고, 전통적인 알고리즘과 경량 파이프라인을 결합해 운영 비용을 극단적으로 낮춥니다.
                 </span>
               </li>
               <li className={`flex items-start gap-2 ${isBackend ? 'order-1' : 'order-2'}`}>
                 <span className="resume-accent-text font-bold mt-[1px]">▪</span>
                 <span>
-                  <strong className="text-slate-900">전 계층 아키텍처 일관성 유지:</strong> Controller–Service–Repository 3계층 분리와 도메인 격리를 원칙으로 두고, <code className="resume-code-inline">INV_WARN_*</code>이나 <code className="resume-code-inline">SYS_ERROR_*</code>처럼 규격화한 백엔드 에러 코드와 프론트엔드 UI 처리를 일대일로 연동해 예외 흐름을 통제합니다.
+                  <strong className="text-slate-900">전 계층 예외 통제 및 정합성:</strong> 요청 진입부터 데이터 저장까지 계층별 책임을 엄격히 분리하고 규격화된 에러 처리 체계를 구축해, 장애 원인을 즉각 추적하고 데이터 무결성을 유지합니다.
                 </span>
               </li>
-              <li className={`flex items-start gap-2 ${isBackend ? 'order-2' : 'order-3'}`}>
+              <li className="flex items-start gap-2 order-3">
                 <span className="resume-accent-text font-bold mt-[1px]">▪</span>
                 <span>
-                  <strong className="text-slate-900">로그와 시각 증적 중심의 검증:</strong> <code className="resume-code-inline">X-Trace-Id</code> 기반의 전 계층 로깅으로 장애 원인을 빠르게 추적하며, 실브라우저 통합 테스트 GIF와 Trace 로그, 그리고 직접 실사용 검증을 통과한 코드만 프로덕션에 배포합니다.
+                  <strong className="text-slate-900">엄격한 품질 및 AI 거버넌스:</strong> 단일 명세 고정과 구현·검증 역할 분리로 에이전트의 월권 및 회귀 버그를 차단하며, 자동화 테스트와 직접 실사용 검증을 통과한 코드만 배포합니다.
                 </span>
               </li>
             </ul>
@@ -503,13 +503,13 @@ export default function ResumePage({ roleKey }: { roleKey: PortfolioRoleKey }) {
 
               <ul className="flex flex-col gap-2 text-[12.5px] text-slate-700 leading-relaxed list-disc list-outside ml-4">
                 <li className={isBackend ? 'order-3' : 'order-1'}>
-                  <strong className="text-slate-900">무가입 즉시 진입 및 비동기 AI 분류:</strong> 단말 고유 게스트 토큰과 낙관적 UI를 적용해 회원가입 없이 앱 진입 직후 메모를 저장하고, 백그라운드 AI 문맥 분석으로 카테고리를 자동 분류하는 파이프라인을 구축했습니다.
+                  <strong className="text-slate-900">무가입 즉시 진입 및 실사용 비동기 분류:</strong> 매일 부담 없이 메모를 남기기 위해 단말 고유 게스트 토큰과 UUIDv7, 낙관적 UI로 0.1초 만에 기록을 반영하고, 백그라운드 AI 문맥 분석으로 카테고리를 자동 분류했습니다.
                 </li>
                 <li className={isBackend ? 'order-1' : 'order-2'}>
                   <strong className="text-slate-900">인증 지연 제거 및 쿼리 직접 제어:</strong> 무거운 Supabase SDK 대신 <code className="resume-code-inline">jose</code> 기반 인메모리 JWKS 로컬 서명 검증으로 외부 인증 왕복을 없앴으며, Drizzle ORM을 채택해 <code className="resume-code-inline">pgvector</code> 연산자와 FTS 전문 검색 쿼리를 직접 제어했습니다.
                 </li>
                 <li className={isBackend ? 'order-2' : 'order-3'}>
-                  <strong className="text-slate-900">문장형 질문을 위한 하이브리드 RAG 튜닝:</strong> 긴 문장형 질문에서 코사인 유사도가 낮아지는 문제를 해결하기 위해 초경량 LLM으로 질문을 2~3개 서브쿼리로 분해하고, FTS와 벡터 검색 결과에 RRF 가중치를 적용해 검색 정확도를 높였습니다.
+                  <strong className="text-slate-900">초경량 분해·로컬 RRF 결합을 통한 API 비용 절감:</strong> 고비용 LLM 전체 비교 대신 초경량 LLM으로 질문을 2~3개 서브쿼리로 분해하고, 로컬 FTS와 <code className="resume-code-inline">pgvector</code> 검색 결과에 RRF 가중치를 적용해 토큰 비용을 낮추면서 검색 정확도를 높였습니다.
                 </li>
                 <li className="order-4">
                   <strong className="text-slate-900">명세 기반 AI 협업 및 PR 코드리뷰 파이프라인:</strong> Gemini Notebook에 단일 명세를 고정해 에이전트의 월권을 막고, 구현과 테스터 에이전트를 분리해 <strong>약 55건의 PR 코드리뷰</strong>를 거치며 누락된 기능과 엣지 케이스, 계층 분리 위반을 사전에 걸러냈습니다.
@@ -578,7 +578,7 @@ export default function ResumePage({ roleKey }: { roleKey: PortfolioRoleKey }) {
                   <strong className="text-slate-900">비정형 영수증 처리를 위한 Gemini Flash Lite Vision 도입:</strong> 고정 템플릿 위주인 기존 무료 OCR 대신 Gemini Flash Lite Vision을 도입해, 마트마다 양식이 다른 영수증에서 정규식 파서 없이 정형 JSON 데이터를 추출했습니다.
                 </li>
                 <li>
-                  <strong className="text-slate-900">백엔드 주도 에러 UI 규격화 및 전 계층 로깅:</strong> 백엔드 에러 코드에 모달 토스트 노출 여부와 색상 기준을 매핑해 프론트엔드가 일괄 렌더링하도록 설계하고, Spring AOP MDC 기반 <code className="resume-code-inline">X-Trace-Id</code>로 전 계층 요청 흐름을 추적했습니다.
+                  <strong className="text-slate-900">백엔드 주도 에러 UI 규격화 및 전 계층 로깅:</strong> <code className="resume-code-inline">INV_WARN_*</code>, <code className="resume-code-inline">SYS_ERROR_*</code> 등 백엔드 에러 코드에 모달·토스트 노출 기준을 매핑해 예외 흐름을 일괄 통제하고, Spring AOP MDC 기반 <code className="resume-code-inline">X-Trace-Id</code>로 전 계층 요청 흐름과 민감 정보 마스킹 로깅을 추적했습니다.
                 </li>
               </ul>
             </article>
@@ -638,7 +638,7 @@ export default function ResumePage({ roleKey }: { roleKey: PortfolioRoleKey }) {
 
             <ul className="space-y-1.5 text-[12.5px] text-slate-700 leading-relaxed list-disc list-outside ml-4">
               <li>
-                <strong className="text-slate-900">비동기 수집 파이프라인 및 RRF 랭킹:</strong> Tauri와 Rust 기반 비동기 파이프라인으로 3사 채용 공고를 수집하고, RRF 랭킹 알고리즘을 구현해 공고 우선순위를 로컬 SQLite에 캐싱함.
+                <strong className="text-slate-900">Rust 파이프라인·RRF 알고리즘 기반 상시 무료 구동:</strong> 매일 반복하는 구직 작업을 자동화하기 위해 유료 AI API 호출 비용을 없애고, Tauri·Rust 비동기 파이프라인과 RRF 랭킹 알고리즘으로 3사 공고 수집 및 우선순위 계산을 대체해 로컬 SQLite에 캐싱함으로써 상시 무료 구동을 달성함.
               </li>
               <li>
                 <strong className="text-slate-900">로컬 HTTP 브리지 및 지원 이력 동기화:</strong> 로컬 HTTP 브리지와 유저스크립트로 브라우저 지원 폼의 이력서 자동 선택을 보조하고 실제 물리 클릭 시에만 지원 이력을 동기화함.

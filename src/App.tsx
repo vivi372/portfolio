@@ -86,24 +86,30 @@ const DDUKTAK_PILLARS = [
   },
   {
     code: '03 인프라 최적화',
-    title: '브라우저 직접 업로드 & 512MB RAM 환경 대응',
+    title: '브라우저 WebP 직접 업로드 & 512MB RAM 환경 대응',
     description:
-      '브라우저에서 이미지를 WebP로 압축한 뒤 스토리지 버킷으로 직접 업로드하고 JVM SerialGC 튜닝을 적용해, 512MB RAM 무료 서버에서도 OOM 없이 안정적으로 운영했습니다.',
+      '백엔드 메모리 한계(512MB RAM)를 피하기 위해 브라우저에서 이미지를 WebP로 압축해 스토리지 버킷에 직접 업로드하고, DB와 스토리지 간 불일치 시 고아 파일을 회수하는 보상 로직과 JVM SerialGC 튜닝을 적용했습니다.',
+  },
+  {
+    code: '04 관측성 & 예외 통제',
+    title: 'X-Trace-Id 전 계층 로깅 & 백엔드 주도 에러 규격화',
+    description:
+      '프론트엔드에서 발급한 X-Trace-Id를 Spring AOP MDC로 컨트롤러·서비스·레포지토리·DB 전 계층에 전파하고 민감 토큰을 마스킹했습니다. 또한 INV_WARN_*, SYS_ERROR_* 등 에러 코드에 UI 노출 규칙을 매핑해 예외 흐름을 일괄 통제했습니다.',
   },
 ];
 
 const IDEAMORY_PILLARS = [
   {
-    code: '01 즉시 캡처 & 자동 분류',
-    title: '게스트 토큰 낙관적 등록 & 비동기 AI 카테고리 분류',
+    code: '01 즉시 캡처 & 실사용 동기',
+    title: '게스트 토큰·UUIDv7 낙관적 등록 & 비동기 AI 분류',
     description:
-      '회원가입 없이 단말 고유 게스트 토큰을 발급해 진입 장벽을 없애고, 낙관적 등록으로 메모를 입력하자마자 화면에 먼저 반영합니다. 이후 비동기 파이프라인에서 AI가 본문 문맥을 해석해 알맞은 카테고리로 자동 분류합니다.',
+      '매일 부담 없이 아이디어를 남기기 위해 회원가입 없이 단말 고유 게스트 토큰과 UUIDv7을 선발급해 0.1초 만에 화면에 즉시 등록합니다. 이후 백그라운드 비동기 파이프라인에서 AI가 본문 문맥을 해석해 카테고리를 자동 분류합니다.',
   },
   {
-    code: '02 하이브리드 검색 & RAG',
-    title: 'FTS ILIKE pgvector 가중 합산 & 서브쿼리 RAG',
+    code: '02 비용 최적화 RAG',
+    title: '초경량 서브쿼리 분해 & 로컬 FTS·pgvector RRF 결합',
     description:
-      "일반 검색은 PostgreSQL FTS(to_tsvector/ts_rank_cd)와 한국어 부분 일치를 보완하는 본문 카테고리 ILIKE/strpos 조회, 그리고 pgvector 코사인 유사도를 결합해 (FTS 0.4 + 벡터 0.6) 가중 합산으로 순위를 매깁니다. RAG 브리핑에서는 질문을 LLM이 2~3개 검색어로 분해해 각각 임베딩 조회한 뒤 RRF 빈도 가중치로 합산해 답변을 생성합니다.",
+      "고비용 LLM으로 전체 문서를 비교·추론하는 대신, 초경량 LLM으로 질문을 2~3개 검색어로만 분해하고 로컬 PostgreSQL FTS(to_tsvector/ILIKE)와 pgvector 코사인 유사도(<=>)에 RRF 가중치를 합산해 토큰 비용을 극단적으로 아끼면서도 검색 정확도를 높였습니다.",
   },
   {
     code: '03 인증 & 보안',
@@ -640,6 +646,27 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
               <div>
                 <div className="flex items-center justify-between mb-4">
                   <span className="font-mono text-xs font-semibold tracking-wider text-ink-body bg-canvas-subtle px-2.5 py-1 rounded-md border border-line">
+                    운영 비용
+                  </span>
+                  <svg className="w-4 h-4 text-ink-subtle" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+                <div className="font-mono text-3xl sm:text-4xl font-bold text-ink-primary tracking-tight">
+                  0원 유지비
+                  <span className="block font-sans text-sm font-medium text-ink-muted mt-1.5">상시 무료 구동</span>
+                </div>
+              </div>
+              <p className="mt-3 text-sm leading-relaxed text-ink-muted break-keep">
+                전통 알고리즘·로컬 파이프라인과 512MB RAM 경량화로 실사용 유지비를 0원으로 낮췄습니다.
+              </p>
+            </div>
+
+            {/* Metric 2 */}
+            <div className="saas-card saas-card-hover rounded-2xl p-6 flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between mb-4">
+                  <span className="font-mono text-xs font-semibold tracking-wider text-ink-body bg-canvas-subtle px-2.5 py-1 rounded-md border border-line">
                     입력 반응
                   </span>
                   <svg className="w-4 h-4 text-ink-subtle" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
@@ -650,36 +677,9 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
                   0.1초
                   <span className="block font-sans text-sm font-medium text-ink-muted mt-1.5">선할당 즉시 반영</span>
                 </div>
-                <h3 className="mt-4 text-sm font-bold text-ink-primary leading-snug break-keep">
-                  무가입 즉시 캡처 &amp; 낙관적 UI
-                </h3>
               </div>
-              <p className="mt-2.5 text-sm leading-relaxed text-ink-muted break-keep">
-                회원가입 없이 게스트 토큰과 UUIDv7을 선발급해, 메모를 입력하자마자 대기 없이 화면에 즉시 등록되도록 구현했습니다.
-              </p>
-            </div>
-
-            {/* Metric 2 */}
-            <div className="saas-card saas-card-hover rounded-2xl p-6 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between mb-4">
-                  <span className="font-mono text-xs font-semibold tracking-wider text-ink-body bg-canvas-subtle px-2.5 py-1 rounded-md border border-line">
-                    리소스 최적화
-                  </span>
-                  <svg className="w-4 h-4 text-ink-subtle" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
-                  </svg>
-                </div>
-                <div className="font-mono text-3xl sm:text-4xl font-bold text-ink-primary tracking-tight">
-                  512 MB
-                  <span className="block font-sans text-sm font-medium text-ink-muted mt-1.5">저사양 서버 환경 대응</span>
-                </div>
-                <h3 className="mt-4 text-sm font-bold text-ink-primary leading-snug break-keep">
-                  브라우저 WebP 압축 &amp; 스토리지 직접 업로드
-                </h3>
-              </div>
-              <p className="mt-2.5 text-sm leading-relaxed text-ink-muted break-keep">
-                이미지 업로드 시 백엔드 서버를 경유하지 않고 브라우저에서 WebP로 압축해 스토리지 버킷에 직접 업로드합니다. 덕분에 512MB RAM 환경에서도 메모리 부담을 줄여 안정적으로 운영했습니다.
+              <p className="mt-3 text-sm leading-relaxed text-ink-muted break-keep">
+                가입 절차 없는 낙관적 UI로 매일 바로 기록할 수 있는 즉각적인 반응 속도를 구현했습니다.
               </p>
             </div>
 
@@ -688,7 +688,7 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
               <div>
                 <div className="flex items-center justify-between mb-4">
                   <span className="font-mono text-xs font-semibold tracking-wider text-ink-body bg-canvas-subtle px-2.5 py-1 rounded-md border border-line">
-                    분산 추적 &amp; 로깅
+                    분산 추적
                   </span>
                   <svg className="w-4 h-4 text-ink-subtle" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
@@ -696,14 +696,11 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
                 </div>
                 <div className="font-mono text-2xl sm:text-3xl font-bold text-ink-primary tracking-tight">
                   X-Trace-Id
-                  <span className="block font-sans text-sm font-medium text-ink-muted mt-1.5">전 구간 로그 Sentry 연동</span>
+                  <span className="block font-sans text-sm font-medium text-ink-muted mt-1.5">전 계층 1:1 추적</span>
                 </div>
-                <h3 className="mt-4 text-sm font-bold text-ink-primary leading-snug break-keep">
-                  프론트부터 DB까지 1:1 요청 추적 및 자동 마스킹
-                </h3>
               </div>
-              <p className="mt-2.5 text-sm leading-relaxed text-ink-muted break-keep">
-                프론트엔드에서 <code className="font-mono text-ink-primary bg-canvas-subtle px-1 py-0.5 rounded">X-Trace-Id</code>를 발급해 API 헤더로 전달하고, 백엔드 컨트롤러 서비스 레포지토리 DB 전 계층에 객체 함수명, 파라미터, 반환값, 쿼리까지 로깅했습니다. 토큰 등 민감 정보는 마스킹 처리하고 Sentry와 에이전트 MCP를 연결해 디버깅에 활용했습니다.
+              <p className="mt-3 text-sm leading-relaxed text-ink-muted break-keep">
+                클라이언트부터 DB 쿼리까지 단일 ID로 묶고 민감 정보를 마스킹해 장애 원인을 즉시 추적합니다.
               </p>
             </div>
 
@@ -720,14 +717,11 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
                 </div>
                 <div className="font-mono text-2xl sm:text-3xl font-bold text-ink-primary tracking-tight">
                   20건 &amp; 128건
-                  <span className="block font-sans text-sm font-semibold text-ink-muted mt-1.5">시나리오 단위 테스트 통과</span>
+                  <span className="block font-sans text-sm font-semibold text-ink-muted mt-1.5">시나리오·단위 테스트 통과</span>
                 </div>
-                <h3 className="mt-4 text-sm font-bold text-ink-primary leading-snug break-keep">
-                  화면 녹화 + Trace + DB 상태 교차 검증
-                </h3>
               </div>
-              <p className="mt-2.5 text-sm leading-relaxed text-ink-muted break-keep">
-                주요 사용자 시나리오 20건과 단위 테스트 128건을 기준으로, 실제 화면 동작 서버 로그 DB 전후 데이터를 함께 대조하며 검증했습니다.
+              <p className="mt-3 text-sm leading-relaxed text-ink-muted break-keep">
+                실브라우저 동작과 서버 로그, DB 전후 상태를 교차 검증한 코드만 프로덕션에 배포합니다.
               </p>
             </div>
           </div>
@@ -958,7 +952,7 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
                       Ideamory <span className="font-mono text-lg sm:text-xl font-medium text-ink-subtle">(아이디모리)</span>
                     </h3>
                     <p className="text-base sm:text-lg text-ink-body font-medium leading-relaxed break-keep">
-                      &quot;생각이 떠올랐을 때, 정리하지 말고 0.1초 만에 담아두세요.&quot; 폴더 태그 정리의 강박을 없애고, Gemini 768차원 임베딩 하이브리드 RAG 제텔카스텐 지식망이 메모를 자동으로 분류 연결 브리핑해 주는 모바일 퍼스트 AI 지식 서재입니다.
+                      매일 직접 아이디어를 기록하기 위해 만든 모바일 퍼스트 AI 지식 서재입니다. 고비용 LLM 전체 추론 대신 초경량 서브쿼리 분해와 로컬 FTS·pgvector RRF 하이브리드 검색을 결합해, 운영 비용을 낮추면서도 빠른 문맥 분류·브리핑을 구현했습니다.
                     </p>
                   </div>
 
@@ -1161,7 +1155,7 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
                   <li className="flex items-start gap-2.5">
                     <span className="font-mono text-brand-blue mt-0.5">•</span>
                     <span className="break-keep">
-                      <strong className="text-ink-primary font-semibold">플랫폼 계층 분리 및 RRF 랭킹:</strong> 플랫폼별 공고 수집과 지원 계층을 분리해 차단 위험을 줄이고, 여러 검색어 순위를 RRF 알고리즘으로 계산해 유의미한 공고를 먼저 노출했습니다.
+                      <strong className="text-ink-primary font-semibold">유료 AI 없는 Rust·RRF 0원 상시 구동:</strong> 매일 반복하는 구직 작업을 자동화하기 위해 3사 공고 파싱·랭킹을 고비용 AI에 맡기지 않고 Rust 비동기 파이프라인과 로컬 RRF 알고리즘으로 풀어 유지비 0원 상시 구동을 달성했습니다.
                     </span>
                   </li>
                   <li className="flex items-start gap-2.5">
@@ -1208,10 +1202,10 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
               개발 방식과 원칙
             </p>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-ink-primary tracking-tight leading-[1.4] sm:leading-[1.38] break-keep">
-              &quot;코드는 AI가 짤 수 있어도, 에이전트가 움직일 궤도와 디버깅 환경은 엔지니어가 설계해야 한다고 생각합니다.&quot;
+              &quot;코드는 AI가 짤 수 있어도, 에이전트가 움직일 궤도와 비용·품질 기준은 엔지니어가 설계해야 한다고 생각합니다.&quot;
             </h2>
             <p className="mt-4 text-base sm:text-lg text-ink-muted leading-relaxed break-keep">
-              기획 기반의 계층 분리 예외 처리 규칙으로 에이전트 출력을 제한하고, 전 구간 X-TRACE-ID와 Sentry MCP로 디버깅 루프까지 연결했습니다.
+              개별 도구의 유행이 아니라 지속 가능한 운영 비용, 명확한 계층 경계, 검증 가능한 예외 통제를 기준으로 기술을 선택하고 아키텍처를 설계합니다.
             </p>
           </div>
 
@@ -1221,31 +1215,31 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
                 <span className="font-mono text-xs font-semibold px-3 py-1 rounded-full bg-white text-ink-body border border-line">
                   AI 기본 제안에 맡겼을 때
                 </span>
-                <span className="font-mono text-xs text-ink-subtle">기술 부채 누적</span>
+                <span className="font-mono text-xs text-ink-subtle">기술 부채·비용 누적</span>
               </div>
               <h3 className="text-lg sm:text-xl font-bold text-ink-primary mb-4 leading-snug">
-                에이전트 기본 제안에 의존할 때 발생하는 한계
+                기준 없이 AI 제안에 의존할 때 발생하는 한계
               </h3>
               <ul className="space-y-3 text-sm text-ink-muted">
                 <li className="flex items-start gap-2.5">
                   <span className="font-mono text-ink-subtle mt-0.5">✕</span>
                   <span className="break-keep">
-                    컨텍스트가 길어질수록 이전 설계 규칙을 잊고 기존 코드를 덮어쓰는{' '}
-                    <strong className="text-ink-primary">설계 이탈 및 회귀 버그</strong>
+                    전통 알고리즘으로 풀 수 있는 영역까지 고비용 LLM을 남용해 발생하는{' '}
+                    <strong className="text-ink-primary">불필요한 API·인프라 비용 상승</strong>
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <span className="font-mono text-ink-subtle mt-0.5">✕</span>
                   <span className="break-keep">
-                    무거운 ORM 외부 인증 왕복 UUIDv4 남용으로 인한{' '}
+                    무거운 기본 SDK와 외부 인증 왕복에 의존해 생기는{' '}
                     <strong className="text-ink-primary">인덱스 파편화 및 응답 지연</strong>
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <span className="font-mono text-ink-subtle mt-0.5">✕</span>
                   <span className="break-keep">
-                    UI 컴포넌트 내부에 DB/비즈니스 로직이 뒤섞이는{' '}
-                    <strong className="text-ink-primary">계층 혼재</strong>
+                    컨텍스트가 길어질수록 이전 규칙을 잊고 계층을 침범하는{' '}
+                    <strong className="text-ink-primary">설계 이탈 및 회귀 버그</strong>
                   </span>
                 </li>
               </ul>
@@ -1256,7 +1250,7 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
                 <span className="font-mono text-xs font-semibold px-3 py-1 rounded-full bg-canvas-subtle text-ink-primary border border-line">
                   기준을 세우고 AI를 활용했을 때
                 </span>
-                <span className="font-mono text-xs text-brand-blue font-semibold">설계 통제</span>
+                <span className="font-mono text-xs text-brand-blue font-semibold">설계·비용 통제</span>
               </div>
               <h3 className="text-lg sm:text-xl font-bold text-ink-primary mb-4 leading-snug">
                 직접 세운 기준 위에서 AI를 실행 도구로 활용
@@ -1265,19 +1259,19 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
                 <li className="flex items-start gap-2.5">
                   <span className="font-mono text-brand-blue mt-0.5">✓</span>
                   <span className="break-keep">
-                    <strong className="text-ink-primary">제미나이 노트북(Gemini Notebook) + MCP 연동</strong>으로 여러 AI와 코딩 에이전트가 동일한 명세를 바라보도록 동기화
+                    <strong className="text-ink-primary">실사용 유지비 0원 지향:</strong> 고비용 AI 호출을 꼭 필요한 지점으로 한정하고 로컬 연산·경량 파이프라인으로 대체
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <span className="font-mono text-brand-blue mt-0.5">✓</span>
                   <span className="break-keep">
-                    <strong className="text-ink-primary">Drizzle ORM jose 로컬 검증 UUIDv7</strong> 등 성능과 비용에 맞는 기술 직접 선택
+                    <strong className="text-ink-primary">제약 환경 기반 기술 선택:</strong> 네이티브 쿼리 제어, 로컬 서명 검증, 저사양 메모리 한계 등 서비스 조건에 맞는 구조 채택
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <span className="font-mono text-brand-blue mt-0.5">✓</span>
                   <span className="break-keep">
-                    <strong className="text-ink-primary">규칙과 아키텍처 컨벤션 기반의 명확한 계층 분리</strong>로 유지보수에 필요한 컨텍스트와 토큰 소모 절감
+                    <strong className="text-ink-primary">단일 명세 고정 및 계층 분리:</strong> 명확한 아키텍처 컨벤션으로 에이전트 월권을 막고 유지보수 토큰 소모 절감
                   </span>
                 </li>
               </ul>
@@ -1294,13 +1288,13 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
                 <span className="font-mono text-xs font-bold text-ink-primary bg-canvas-subtle px-2.5 py-1 rounded-md border border-line">
                   원칙 01
                 </span>
-                <span className="font-mono text-xs text-ink-subtle">전 구간 추적</span>
+                <span className="font-mono text-xs text-ink-subtle">비용 효율성</span>
               </div>
               <h4 className="text-lg font-bold text-ink-primary leading-snug break-keep">
-                전 계층 로그 &amp; <code className="font-mono text-ink-primary bg-canvas-subtle px-1.5 py-0.5 rounded">X-Trace-Id</code> 기반 디버깅
+                지속 가능한 운영 비용 고려 (고비용 AI 의존 지양 &amp; 전통 알고리즘 결합)
               </h4>
               <p className="text-sm text-ink-muted leading-relaxed break-keep">
-                프론트엔드에서 발급한 <code className="font-mono text-ink-primary bg-canvas-subtle px-1 py-0.5 rounded">X-Trace-Id</code>를 기준으로 컨트롤러 서비스 레포지토리 DB까지 객체 함수명, 파라미터, 반환값, 쿼리를 남기고 민감 토큰은 마스킹합니다. 이 로그를 Sentry와 연동하고 Sentry MCP를 에이전트에 연결해 에러뿐만 아니라 비정상적인 출력에도 원인을 추적합니다.
+                매일 직접 쓰는 서비스는 유지비가 낮아야 오래 운영할 수 있습니다. 검색·랭킹·파싱처럼 결정론적 코드로 해결 가능한 영역은 전통 알고리즘과 로컬 파이프라인으로 처리하고, 생성형 AI는 비정형 데이터 해석 등 꼭 필요한 지점에만 경량 모델로 결합합니다.
               </p>
             </div>
 
@@ -1309,39 +1303,14 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
                 <span className="font-mono text-xs font-bold text-ink-primary bg-canvas-subtle px-2.5 py-1 rounded-md border border-line">
                   원칙 02
                 </span>
-                <span className="font-mono text-xs text-ink-subtle">불필요한 구조 배제</span>
+                <span className="font-mono text-xs text-ink-subtle">기술 선택 기준</span>
               </div>
               <h4 className="text-lg font-bold text-ink-primary leading-snug break-keep">
-                관성적인 보일러플레이트 거부 &amp; 기술 직접 선택
+                관성적인 보일러플레이트 거부 &amp; 제약 맞춤 구조 선택
               </h4>
               <p className="text-sm text-ink-muted leading-relaxed break-keep">
-                AI가 습관적으로 추천하는 무거운 구조를 그대로 쓰지 않고 서비스 특성에 맞는 기술을 직접 골랐습니다:
+                에이전트가 관성적으로 추천하는 무거운 추상화를 그대로 수용하지 않습니다. 복잡한 연산자는 네이티브 SQL 제어가 가능한 도구를, 반복 인증은 로컬 서명 검증을, 저사양 서버에서는 메모리 경유 없는 직접 업로드 구조를 선택해 병목을 원천 차단합니다.
               </p>
-              <ul className="space-y-2 text-sm text-ink-muted pt-1">
-                <li className="flex items-start gap-2">
-                  <span className="text-ink-subtle font-mono">•</span>
-                  <span className="break-keep">
-                    Prisma 대신 복잡한 <code className="font-mono text-ink-primary bg-canvas-subtle px-1 py-0.5 rounded">pgvector</code> 코사인 연산자(
-                    <code className="font-mono text-ink-primary bg-canvas-subtle px-1 py-0.5 rounded">&lt;=&gt;</code>)와 네이티브 SQL 제어가 쉬운{' '}
-                    <strong className="text-ink-primary">Drizzle ORM</strong>을 채택했습니다.
-                  </span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-ink-subtle font-mono">•</span>
-                  <span className="break-keep">
-                    매 요청마다 인증 서버를 왕복하는 기본 SDK 대신,{' '}
-                    <strong className="text-ink-primary">jose 인메모리 JWKS 로컬 서명 검증</strong>을 직접 구현했습니다.
-                  </span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-ink-subtle font-mono">•</span>
-                  <span className="break-keep">
-                    도메인 특성에 맞춰 복잡한 비즈니스 로직과 트랜잭션 처리가 필요한 백엔드에는{' '}
-                    <strong className="text-ink-primary">Spring Boot</strong>를, API와 DB AI 파이프라인 연결에 집중하는 환경에는{' '}
-                    <strong className="text-ink-primary">NestJS</strong>를 직접 선택했습니다.
-                  </span>
-                </li>
-              </ul>
             </div>
 
             <div className="saas-card saas-card-hover rounded-2xl p-6 sm:p-7 space-y-3">
@@ -1349,16 +1318,16 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
                 <span className="font-mono text-xs font-bold text-ink-primary bg-canvas-subtle px-2.5 py-1 rounded-md border border-line">
                   원칙 03
                 </span>
-                <span className="font-mono text-xs text-ink-subtle">계층 분리</span>
+                <span className="font-mono text-xs text-ink-subtle">계층 분리 · 관측성</span>
               </div>
               <h4 className="text-lg font-bold text-ink-primary leading-snug break-keep">
-                계층 역할 분리 &amp; 코드 컨벤션 유지
+                계층 역할 분리 &amp; 규격화된 예외·추적 체계
               </h4>
               <div className="p-2.5 rounded-xl bg-canvas-subtle border border-line font-mono text-xs text-ink-primary text-center">
                 컨트롤러 (검증/라우팅) ➔ 서비스 (비즈니스/트랜잭션) ➔ 레포지토리 (DB 입출력)
               </div>
               <p className="text-sm text-ink-muted leading-relaxed break-keep">
-                계층 간 침범을 막고 REST API로 책임을 명확히 나눕니다. 중복 함수와 불필요한 추상화를 정리해 코드가 복잡해지는 것을 방지하고, 에이전트가 읽고 수정할 때 드는 토큰 소모도 함께 줄였습니다.
+                계층 간 침범을 막고 단일 요청 ID로 전 계층 로그와 민감 정보 마스킹을 관통시킵니다. 백엔드 에러 코드를 UI 처리 규칙과 일대일로 매핑해 예외 흐름을 통제하고, 중복 추상화를 걷어내 유지보수 복잡도를 낮춥니다.
               </p>
             </div>
 
@@ -1367,26 +1336,26 @@ function PortfolioPage({ role }: { role: RoleProfile }) {
                 <span className="font-mono text-xs font-bold text-ink-primary bg-canvas-subtle px-2.5 py-1 rounded-md border border-line">
                   원칙 04
                 </span>
-                <span className="font-mono text-xs text-ink-subtle">MCP + 실브라우저 검증</span>
+                <span className="font-mono text-xs text-ink-subtle">품질 거버넌스</span>
               </div>
               <h4 className="text-lg font-bold text-ink-primary leading-snug break-keep">
-                플랜 기반 단계별 명세 질의 &amp; 3단계 작업 흐름
+                단일 명세 고정 &amp; 3단계 교차 검증 흐름
               </h4>
               <p className="text-sm text-ink-muted leading-relaxed break-keep">
-                기획 설계 단계에서 작업 단위별 플랜을 작성하고 <code className="font-mono text-ink-primary bg-canvas-subtle px-1 py-0.5 rounded">Gemini Notebook</code>에 코드 구현 금지 등 아키텍트 수칙을 저장합니다. 에이전트가 플랜 항목별(예: 4-2 개발 단계)로 질의해 필요한 명세만 받아 3단계로 진행합니다.
+                기획·설계 단계의 단일 명세를 외부 지식 베이스에 고정해 에이전트의 월권을 막고, 구현과 검증 역할을 분리해 엣지 케이스와 계층 위반을 사전에 걸러낸 코드만 배포합니다.
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 font-mono text-xs">
                 <div className="p-2.5 rounded-xl bg-canvas-subtle border border-line">
-                  <div className="text-ink-primary font-bold">1. 개발 단계</div>
-                  <div className="text-ink-muted font-sans text-[13px] mt-1">브랜치 경로 DTO DDL 가드레일 기반 구현</div>
+                  <div className="text-ink-primary font-bold">1. 명세 기반 개발</div>
+                  <div className="text-ink-muted font-sans text-[13px] mt-1">단일 명세 질의 및 계층 가드레일 구현</div>
                 </div>
                 <div className="p-2.5 rounded-xl bg-canvas-subtle border border-line">
-                  <div className="text-ink-primary font-bold">2. 검증 QA 단계</div>
-                  <div className="text-ink-muted font-sans text-[13px] mt-1">실브라우저 에이전트 직접 테스트 및 빌드 검증</div>
+                  <div className="text-ink-primary font-bold">2. 교차 검증 QA</div>
+                  <div className="text-ink-muted font-sans text-[13px] mt-1">실브라우저 동작·로그·DB 상태 대조</div>
                 </div>
                 <div className="p-2.5 rounded-xl bg-canvas-subtle border border-line">
-                  <div className="text-ink-primary font-bold">3. 상태 관리 PR</div>
-                  <div className="text-ink-muted font-sans text-[13px] mt-1">develop 머지 후 main PR 및 플랜 갱신</div>
+                  <div className="text-ink-primary font-bold">3. 리뷰 &amp; 머지</div>
+                  <div className="text-ink-muted font-sans text-[13px] mt-1">역할 분리 PR 코드리뷰 후 최종 반영</div>
                 </div>
               </div>
             </div>
